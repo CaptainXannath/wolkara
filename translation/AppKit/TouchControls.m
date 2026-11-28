@@ -791,10 +791,14 @@ static UIButton *AKMakeDrawerTile(NSString *title, NSString *label, NSString *sy
     [self updateToolbarVisibility];
 }
 - (void)updateToolbarVisibility {
+    if (_gamepad.editing || _gamepad.mobileEditing || _gamepad.editingAbilities) {
+        _toolbarExpanded = NO;
+        _toolsExpanded = NO;
+    }
     BOOL externalHidden = _gamepad.externalInputActive && !self.keyboardVisible && !self.voiceDraftActive && !_gamepad.editing;
     BOOL hideChrome = self.voiceDraftActive || _gamepad.editingAbilities || _gamepad.mobileEditing || externalHidden;
-    BOOL showBar = _toolbarExpanded && !_gamepad.editing && !hideChrome;
-    BOOL showItems = ((_toolbarExpanded && _toolsExpanded && !hideChrome) ||
+    BOOL showBar = _toolbarExpanded && !_gamepad.configuring && !hideChrome;
+    BOOL showItems = ((_toolbarExpanded && _toolsExpanded && !_gamepad.configuring && !hideChrome) ||
                       (_gamepad.editing && !hideChrome) ||
                       self.voiceDraftActive) && !externalHidden;
     for (UIView *item in [self toolbarItems]) item.hidden = !showItems;
@@ -895,7 +899,7 @@ static UIButton *AKMakeDrawerTile(NSString *title, NSString *label, NSString *sy
     BOOL compact = safe.size.width < 408;
     CGFloat width = compact ? 252 : 408;
     CGFloat x = CGRectGetMidX(safe) - width / 2;
-    CGFloat rowY = (!_wowMenuBar.hidden && _toolsExpanded) ? MIN(CGRectGetMaxY(safe) - 44, CGRectGetMaxY(_wowMenuBar.frame) + 8) : (safe.origin.y + 44);
+    CGFloat rowY = (!_wowMenuBar.hidden && _toolsExpanded) ? MIN(CGRectGetMaxY(safe) - (compact ? 96 : 44), CGRectGetMaxY(_wowMenuBar.frame) + 8) : (safe.origin.y + 44);
     for (NSUInteger index = 0; index < items.count; index++) {
         UIView *item = items[index];
         CGRect fallback = CGRectMake(x + index * 52, rowY, index == 5 ? 96 : 44, 44);
@@ -1076,10 +1080,13 @@ static UIButton *AKMakeDrawerTile(NSString *title, NSString *label, NSString *sy
 - (void)showControlSettings {
     [self cancelDictation];
     if (_gamepad.editing) return;
+    _toolbarExpanded = NO;
+    _toolsExpanded = NO;
     [self cancelTouches]; [self dismissKeyboard];
     // The gamepad owns the settings sheet, so we open it here rather than asking a
     // host that may have no such thing.
     [_gamepad toggleSettings];
+    [self updateToolbarVisibility];
     if ([self.delegate respondsToSelector:@selector(touchControlSettings)]) [self.delegate touchControlSettings];
 }
 // Leaving the game from a screen that has no quit of its own.
