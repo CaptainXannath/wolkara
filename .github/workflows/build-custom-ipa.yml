@@ -286,28 +286,116 @@ jobs:
           URL="${{ github.server_url }}/${{ github.repository }}"
 
           {
-            echo "## Wolkara (${TAG})"
-            echo
-            echo "Built from commit \`${GITHUB_SHA}\` (Actions run [${GITHUB_RUN_ID}](${URL}/actions/runs/${GITHUB_RUN_ID})) with \`CFBundleDisplayName=Wolkara\` and bundle ID \`local.tolkara.app.externaljit\`."
-            echo
-            echo "- **Asset:** \`Wolkara.ipa\`"
-            echo "- **SHA-256:** \`${SHA256}\`"
-            echo
-            echo "### Highlights"
-            echo "- **Renamed to Wolkara** (retains bundle ID \`local.tolkara.app.externaljit\` so updating over an existing install preserves your Documents/WoW data)."
-            echo "- **Round Blizzard Spell & Item Drag-and-Drop Buttons (\`WolkaraMobile\`)**: Automatically stages our upgraded companion addon for \`_forever_\` with 20 circular masked action slots (12 left + 8 right). Drag spells, items, or macros directly off Spellbook/Bags onto any round slot, or tap an empty slot for the Spell/Item/Macro Picker, **Hide empty**, **Reset sides**, and **Arrange Spell Icons…**."
-            echo "- **Top WoW Quick-Access Menu Bar**: Tap top-center \`⌄\` anytime (even at login) to open \`Chat | Bags | Map | Character | Talents | Quests | Spellbook | ^ | ...\`, or tap \`...\` for Wolkara utilities and **Settings**."
-            echo "- **Collapsible Photo HUD & PlayPort Custom Buttons**: Clean bottom-left thumbstick (with optional **Left Stick: WASD** toggle), configurable right HUD controls (**Target**, **Interact**, **Jump**, **Camera**), plus optional PlayPort-style drag-and-drop custom buttons."
-            echo
-            echo "### Installation"
-            echo "This IPA is ad-hoc signed without embedded credentials or provisioning profiles (\`TOLKARA_SYSTEM_ROOTS=NO\`). Re-sign it with development signing that preserves \`get-task-allow\`, then launch with StikDebug + LocalDevVPN."
-            echo
-            echo "- SideStore: \`sidestore://install?url=${URL}/releases/download/${TAG}/Wolkara.ipa\`"
-            echo "- LiveContainer: \`livecontainer://install?url=${URL}/releases/download/${TAG}/Wolkara.ipa\`"
+            printf '## Wolkara (%s)\n\n' "${TAG}"
+            printf 'Touch-first World of Warcraft mobile HUD & companion addon for iOS (External JIT / StikDebug).\n\n'
+            printf -- '- **Download:** `Wolkara.ipa` (attached below under **Assets**)\n'
+            printf -- '- **SideStore one-tap:** `sidestore://install?url=%s/releases/download/%s/Wolkara.ipa`\n' "${URL}" "${TAG}"
+            printf -- '- **LiveContainer one-tap:** `livecontainer://install?url=%s/releases/download/%s/Wolkara.ipa`\n' "${URL}" "${TAG}"
+            printf -- '- **Build:** commit `%s` · Actions run [%s](%s/actions/runs/%s)\n' "${GITHUB_SHA}" "${GITHUB_RUN_ID}" "${URL}" "${GITHUB_RUN_ID}"
+            printf -- '- **SHA-256:** `%s`\n\n' "${SHA256}"
+            cat <<'EOF'
+          > **Upgrading an existing install?** This IPA keeps display name `Wolkara` and bundle ID `local.tolkara.app.externaljit`, so installing over a previous build preserves your WoW files, addons, and saved HUD/arc layouts.
+
+          ---
+
+          ## Quick Install
+
+          This IPA is ad-hoc signed without embedded credentials or provisioning profiles (`TOLKARA_SYSTEM_ROOTS=NO`).
+
+          1. Download **`Wolkara.ipa`** from **Assets** below (or use the SideStore / LiveContainer link above).
+          2. Re-sign and sideload with development signing that preserves `get-task-allow` (SideStore / AltStore / LiveContainer).
+          3. Launch with **StikDebug + LocalDevVPN** enabled for External JIT.
+          4. On first launch, the bundled **`WolkaraMobile`** companion addon is staged automatically — no manual addon setup required.
+
+          ---
+
+          ## What Each Part of the UI Does
+
+          ### 1. Top-Center Pill (`⌄`) & 2-Row Glass Menu Drawer
+          Gameplay (and the Login screen) starts completely uncluttered with a single compact **`⌄`** pill at the top center. Tap **`⌄`** to open the zero-scroll floating drawer, and tap **`^`** or anywhere outside the drawer to close it.
+
+          **Row 1 — WoW Windows** *(auto-closes after opening a window so your screen stays clear)*
+          | Button | Action |
+          | :--- | :--- |
+          | **Char** | Opens Character & equipment pane (`C`) |
+          | **Bags** | Opens / closes all bags (`B`) |
+          | **Spells** | Opens Spellbook (`P`) |
+          | **Profs** | Opens Professions window (`TOGGLEPROFESSIONBOOK` / `K`) |
+          | **Talents** | Opens Talents & specializations (`N`) |
+          | **Quests** | Opens Quest Log (`L`) |
+          | **Collect** | Opens Collections — Mounts, Pets, Toys, Appearances (`Shift+P`) |
+          | **Map** | Opens World Map (`M`) |
+          | **Menu** | Opens the main WoW Game Menu (`GameMenuFrame` via `ALT-F5` / `Esc`) |
+
+          **Row 2 — Quick Tools**
+          | Button | Action |
+          | :--- | :--- |
+          | **Chat** | Opens the mobile keyboard / chat draft bar (with dictation support) |
+          | **Voice** | Starts quick voice dictation straight into chat |
+          | **Saved** | Pastes saved text snippets (useful for login or common chat phrases; long-press to edit) |
+          | **Trackpad** | Toggles trackpad cursor mode (glows **cyan** when ON) vs. direct touch |
+          | **Edit Arcs** | Enters the in-game curved spell arc editor (`/wm edit`) |
+          | **Edit HUD** | Drag any joystick or HUD button freely on a snap grid (`Default \| Cancel \| Save`) |
+          | **Settings** | Opens the 3-tab Wolkara Settings sheet |
+          | **Leave** | Leaves / closes the current game session |
+
+          ---
+
+          ### 2. Curved Side Spell Arcs (`WolkaraMobile`)
+          Your WoW desktop action bars automatically mirror into clean, circular left and right thumb arcs while hiding the cramped bottom desktop bars (stance and pet bars stay visible).
+
+          - **Drag & Drop Anything:** Drag spells, mounts, battle pets, toys, bag items, equipment sets, or macros directly from your Spellbook, Collections, or Bags onto any circular slot — or tap an empty slot to open the built-in Picker.
+          - **Customize with `⌄ → Edit Arcs`** *(or `/wm edit` in chat)*:
+            - Drag **`Move arc`** above either arc to position the left and right spell clusters wherever your thumbs sit best.
+            - Tap **`+`** above either arc to add spells, professions, items, or macros from the Picker.
+            - Tap any icon to **`Assign`**, **`Remove`**, or swap slots with another icon.
+            - **Multiple Spell Sets / Pages:** Use **`‹ Set 1 / N ›`**, **`Add set`**, and **`Remove set`** to build extra pages (Combat, Mounts/Utility, Buffs, etc.) and cycle between them anytime.
+            - Tap **`Default | Cancel | Save`** at the bottom — saved arcs persist in WoW `SavedVariables` across IPA updates.
+
+          ---
+
+          ### 3. Bottom-Left — Movement Stick & Vendor / Bag Helper Pills
+          - **Left Joystick:** Smooth 360° character movement (supports analog stick or **Left Stick: WASD Keys** mode; double-tap for L3).
+          - **`Shift`, `Ctrl`, and `R-Click` Pills:** Designed to make vendors, bags, and item linking effortless on touchscreens.
+            - **One-handed (Tap to Toggle):** Quick-tap a pill so it glows **gold** (latched ON), tap items on screen, then tap the pill again to turn it OFF.
+            - **Two-handed (Hold & Tap):** Hold a pill with your left thumb while tapping an item with your right hand — lifting your thumb releases it automatically.
+            - **Quick combos:**
+              - **`R-Click`** + tap item → buy/sell at vendors, equip/use bag items, or interact.
+              - **`Shift` + `R-Click`** + tap vendor item → opens the **stack-quantity buyer**.
+              - **`Shift`** + tap item → split bag stacks or link items/spells into chat.
+              - **`Ctrl`** + tap item → preview gear in the **Dressing Room**.
+            - Automatically clears when opening Chat, Settings, Edit mode, connecting external hardware, or switching apps so modifiers never get stuck.
+
+          ---
+
+          ### 4. Bottom-Right — Camera Stick & Combat / Action Buttons
+          - **Right Joystick:** Smooth 360° camera rotation (**Right Drag (Turn)** by default, or switchable to **Left Drag (Orbit)** in Settings; double-tap for R3).
+          - **`Target` (`Auto`):** Smart targeting via `WolkaraMobile` — cycles nearby enemies and targets friendly NPCs out of combat (`Tab` fallback).
+          - **`Interact` (`Auto`):** Interacts with your target or nearby quest/vendor NPCs via `INTERACTTARGET` with automatic first-run `SoftTargetInteract` setup (`F` fallback).
+          - **`Jump` (`Space`):** Jump (remappable in Settings).
+
+          ---
+
+          ### 5. 3-Tab Wolkara Settings (`⌄ → Settings`)
+          - **`HUD` Tab:** One-tap buttons for **Edit Spell Arcs**, **Edit HUD Layout**, and **Custom Buttons…**, plus switches for **Round Spell Icons (WoW)**, **Left Stick: WASD Keys**, **Auto-hide on Controller / KB+M**, **Haptics**, and **Performance Overlay**.
+          - **`Controls` Tab:** Remap **Target**, **Interact**, **Jump**, and **Right Stick** camera mode; adjust **Camera Sensitivity** live (`0.25×`–`3.0×`); and tap the **7 live visibility chips** (`Target`, `Interact`, `Jump`, `Right Stick`, `Shift`, `Ctrl`, `R-Click`) to show or hide any button instantly.
+          - **`Style` Tab:** Live sliders for **Transparency**, **Button Size**, and **Stick Size**, instant switcher between **Photo HUD** and **Full Gamepad** layouts, and **Outer Triggers** toggle.
+
+          ---
+
+          ### 6. Automatic Controller, Mouse & Keyboard Switching
+          Connect a Bluetooth or USB game controller, mouse, or keyboard and Wolkara automatically hides all touch HUD controls and circular spell arcs while restoring standard desktop WoW action bars. Disconnect your hardware and the mobile touch HUD returns automatically (toggleable via **Settings → HUD → Auto-hide on Controller / KB+M**).
+
+          ---
+
+          ### 7. Extra Power Features & Under-the-Hood Tuning
+          - **Optional PlayPort-Style Custom Buttons (`Settings → HUD → Custom Buttons…`):** Drag-and-drop overlay buttons with 3 profiles, Tap / Hold / Toggle behavior, Circle / Pill / Box shapes, custom colors, and keyboard/mouse/gamepad bindings (auto-hidden whenever Round Spell Icons are active so nothing overlaps).
+          - **External JIT Memory & Performance Tuning:** Caps External JIT arena reservation to 256 MiB (with `MADV_FREE` on unused pages) to stay safely inside iOS Jetsam limits under StikDebug, defaults iPhone External JIT builds to **Performance (`1×`)** rendering quality, and lazily constructs `WolkaraMobile` frames for fast startup.
+          EOF
             if [ -n "$PREV" ]; then
-              echo
-              echo "### Commits since ${PREV}"
+              printf '\n---\n\n<details>\n<summary>Full Changelog (commits since %s)</summary>\n\n' "${PREV}"
               git log --no-merges --format="- [\`%h\`](${URL}/commit/%H) %s" "${PREV}..HEAD" | head -n 100
+              printf '\n</details>\n'
             fi
           } > release-notes.md
 
