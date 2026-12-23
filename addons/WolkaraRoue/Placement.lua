@@ -24,13 +24,15 @@ end
 Placement.Settings = function() Large(); return ns.db.windows end
 
 local function Areas(W, H)
+    local insetX = ns.SafeInsetX and ns.SafeInsetX() or 0
+    local insetBottom = ns.SafeInsetBottom and ns.SafeInsetBottom() or 0
     if Large() then
-        return { { left = EDGE, right = EDGE, top = HANDLE, bottom = TOOLBAR } }
+        return { { left = EDGE + insetX, right = EDGE + insetX, top = HANDLE, bottom = TOOLBAR + insetBottom } }
     end
     return {
-        { left = W * LEFT_ZONE_X + MARGIN, right = W * (1 - RIGHT_ZONE_X) + MARGIN, top = HANDLE, bottom = TOOLBAR },
-        { left = MARGIN, right = W * (1 - RIGHT_ZONE_X) + MARGIN, top = MARGIN, bottom = H * (1 - LEFT_ZONE_Y) + MARGIN },
-        { left = MARGIN, right = MARGIN, top = MARGIN, bottom = H * (1 - RIGHT_ZONE_Y) + MARGIN },
+        { left = math.max(W * LEFT_ZONE_X + MARGIN, insetX + MARGIN), right = math.max(W * (1 - RIGHT_ZONE_X) + MARGIN, insetX + MARGIN), top = HANDLE, bottom = TOOLBAR + insetBottom },
+        { left = insetX + MARGIN, right = math.max(W * (1 - RIGHT_ZONE_X) + MARGIN, insetX + MARGIN), top = MARGIN, bottom = math.max(H * (1 - LEFT_ZONE_Y) + MARGIN, insetBottom + MARGIN) },
+        { left = insetX + MARGIN, right = insetX + MARGIN, top = MARGIN, bottom = math.max(H * (1 - RIGHT_ZONE_Y) + MARGIN, insetBottom + MARGIN) },
     }
 end
 
@@ -54,7 +56,8 @@ local function Overhang(frame)
 end
 
 local function Fit(frame)
-    if not (ns.Fan and ns.Fan:Enabled()) then
+    local compactActive = (ns.Fan and ns.Fan:Enabled()) or (ns.ActionCluster and ns.ActionCluster:Enabled())
+    if not compactActive then
         if original then return original(frame) end
         return
     end
@@ -69,10 +72,12 @@ local function Fit(frame)
     local parentScale = parent and parent:GetEffectiveScale() / ui or 1
     local right, top = Overhang(frame)
     local W, H = UIParent:GetWidth(), UIParent:GetHeight()
+    local insetX = ns.SafeInsetX and ns.SafeInsetX() or 0
+    local insetBottom = ns.SafeInsetBottom and ns.SafeInsetBottom() or 0
     local scale, area
     if WHOLE_SCREEN[frame:GetName() or ""] then
-        scale = math.min(natural[frame] * parentScale, (W - 2 * EDGE) / (width + right), (H - 2 * EDGE) / (height + top))
-        area = { left = EDGE, right = EDGE, top = EDGE, bottom = EDGE }
+        scale = math.min(natural[frame] * parentScale, (W - 2 * (EDGE + insetX)) / (width + right), (H - 2 * EDGE - insetBottom) / (height + top))
+        area = { left = EDGE + insetX, right = EDGE + insetX, top = EDGE, bottom = EDGE + insetBottom }
     else
         scale, area = Placement.Best(W, H, width + right, height + top, natural[frame] * parentScale)
     end

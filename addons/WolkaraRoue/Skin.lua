@@ -155,11 +155,19 @@ local function Apply()
     for page = 1, 2 do
         for index = 1, 10 do Skin.Ring(_G["WolkaraMobileFan" .. page .. "Skill" .. index]) end
     end
+    for setIdx = 1, 3 do
+        for index = 1, 16 do Skin.Ring(_G["WolkaraMobileCluster" .. setIdx .. "Slot" .. index], index == 1 and 8 or 5) end
+    end
     for page = 1, 5 do
         for index = 1, 5 do Skin.Ring(_G["WolkaraMobileQuick" .. page .. "Slot" .. index]) end
     end
-    for _, name in ipairs({ "WolkaraMobileFanTab", "WolkaraMobileFanFlip", "WolkaraMobileDuoBags", "WolkaraMobileDuoEdit" }) do
+    for _, name in ipairs({ "WolkaraMobileFanTab", "WolkaraMobileFanFlip", "WolkaraMobileDuoBags", "WolkaraMobileDuoEdit",
+        "WolkaraMobileClusterTarget", "WolkaraMobileClusterStop", "WolkaraMobileClusterSetSwitch" }) do
         Skin.Ring(_G[name], 3)
+    end
+    if _G.WolkaraMobileClusterEditBar then
+        Surface(_G.WolkaraMobileClusterEditBar, "panel", 2)
+        Descendants(_G.WolkaraMobileClusterEditBar, Skin.Button)
     end
     for i = 1, 40 do Skin.Ring(_G["WolkaraMobileQuickMenu" .. i], 3) end
     Skin.Ring(_G.WolkaraMobileQuickMenuMain, 3)

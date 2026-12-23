@@ -92,10 +92,16 @@ end
 local function General(page)
     local y = 0
     y = Row(page, y, ns.T("Layout"))
-    Switch(page, X2, y + ROW_H, function() return ns.DuoLayout() end,
-        function(v) ns.db.layout = v and "duo" or "standard" end, "iPhone Duo", ns.T("Standard"), 150)
+    local layoutButton = Button(page, X2, y + ROW_H, "", 160, function()
+        if InCombatLockdown() then return Apply() end
+        if ns.NextLayoutMode then ns.NextLayoutMode() else ns.db.layout = ns.DuoLayout() and "standard" or "duo" end
+        Apply()
+    end)
+    updaters[#updaters + 1] = function()
+        layoutButton.text:SetText(ns.LayoutModeLabel and ns.LayoutModeLabel() or (ns.DuoLayout() and "iPhone Duo" or ns.T("Standard")))
+    end
     y = Row(page, y, ns.T("Language"))
-    local language = Button(page, X2, y + ROW_H, "", 150, function()
+    local language = Button(page, X2, y + ROW_H, "", 160, function()
         if InCombatLockdown() then return Apply() end
         ns.NextLanguage(); Apply()
     end)
@@ -115,6 +121,38 @@ local function General(page)
     end)
     y = Row(page, y, ns.T("Tips"))
     Button(page, X2, y + ROW_H, ns.T("Show tips"), 150, function() panel:Hide(); if ns.ShowTips then ns.ShowTips() end end)
+end
+
+local function ActionClusterPage(page)
+    local function cluster() return ns.ActionCluster.Settings() end
+    local y = 0
+    y = Row(page, y, ns.T("Action buttons"))
+    Stepper(page, X2, y + ROW_H, function() return cluster().count end, function(v) cluster().count = v end, 1, 1, 16)
+    Button(page, X3, y + ROW_H, ns.T("Edit buttons"), 150, function()
+        if InCombatLockdown() then return Apply() end
+        ns.db.layout = "phone"
+        panel:Hide()
+        ns.ActionCluster:EnterEditor()
+    end)
+    y = Row(page, y, ns.T("Primary size"))
+    Stepper(page, X2, y + ROW_H, function() return cluster().primarySize end, function(v) cluster().primarySize = v end, 4, 56, 108)
+    Button(page, X3, y + ROW_H, ns.T("Snap arc"), 150, function()
+        if InCombatLockdown() then return Apply() end
+        ns.ActionCluster.SnapToArc()
+        Apply()
+    end)
+    y = Row(page, y, ns.T("Skill size"))
+    Stepper(page, X2, y + ROW_H, function() return cluster().skillSize end, function(v) cluster().skillSize = v end, 4, 40, 84)
+    y = Row(page, y, ns.T("Arc spread"))
+    Stepper(page, X2, y + ROW_H, function() return cluster().spread end, function(v) cluster().spread = v end, 5, 70, 145, "%")
+    y = Row(page, y, ns.T("Opacity"))
+    Stepper(page, X2, y + ROW_H, function() return cluster().alpha end, function(v) cluster().alpha = v end, 10, 30, 100, "%")
+    y = Row(page, y, ns.T("Target button"))
+    Switch(page, X2, y + ROW_H, function() return cluster().showTarget end, function(v) cluster().showTarget = v end)
+    y = Row(page, y, ns.T("Stop cast button"))
+    Switch(page, X2, y + ROW_H, function() return cluster().showStop end, function(v) cluster().showStop = v end)
+    y = Row(page, y, ns.T("Set switcher"))
+    Switch(page, X2, y + ROW_H, function() return cluster().showSet end, function(v) cluster().showSet = v end)
 end
 
 local function Combat(page)
@@ -216,10 +254,11 @@ local function Build()
     if ns.SaveOver then ns.SaveOver(close, function() panel:Hide() end) end
 
     General(Page("general", ns.T("General"), 1))
-    Combat(Page("combat", ns.T("Combat"), 2))
-    Frames(Page("frames", ns.T("Frames"), 3))
-    Chat(Page("chat", ns.T("Chat"), 4))
-    Wheels(Page("wheels", ns.T("Spell wheels"), 5))
+    if ns.ActionCluster then ActionClusterPage(Page("cluster", ns.T("Action cluster"), 2)) end
+    Combat(Page("combat", ns.T("Combat"), ns.ActionCluster and 3 or 2))
+    Frames(Page("frames", ns.T("Frames"), ns.ActionCluster and 4 or 3))
+    Chat(Page("chat", ns.T("Chat"), ns.ActionCluster and 5 or 4))
+    Wheels(Page("wheels", ns.T("Spell wheels"), ns.ActionCluster and 6 or 5))
 
     local credits = ns.Label(panel, "GameFontHighlightSmall", CREDITS)
     credits:SetPoint("BOTTOMLEFT", 24, 22)

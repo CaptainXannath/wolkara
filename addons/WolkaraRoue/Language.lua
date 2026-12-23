@@ -216,6 +216,28 @@ local L = {
         ["professions are in the spellbook in this version of the game."] = "les métiers sont dans le grimoire dans cette version du jeu.",
         ["To write, tap 'Tap to type' above the chat; Send posts it."] = "Pour écrire, touche « Touche pour écrire » au-dessus du chat ; Envoyer publie.",
         ["Whisper to %s: tap 'Tap to type' above the chat."] = "Message privé à %s : touche « Touche pour écrire » au-dessus du chat.",
+        ["iPhone Action"] = "iPhone Action",
+        ["Action cluster"] = "Grappe d'action",
+        ["Action buttons"] = "Boutons d'action",
+        ["Primary size"] = "Taille principale",
+        ["Skill size"] = "Taille des sorts",
+        ["Arc spread"] = "Écart de l'arc",
+        ["Opacity"] = "Opacité",
+        ["Edit buttons"] = "Modifier les boutons",
+        ["Add"] = "Ajouter",
+        ["Remove"] = "Retirer",
+        ["Bind"] = "Assigner",
+        ["Snap arc"] = "Aligner l'arc",
+        ["Target button"] = "Bouton Cible",
+        ["Stop cast button"] = "Bouton Arrêt",
+        ["Set switcher"] = "Changeur de jeu",
+        ["Stop casting"] = "Arrêter l'incantation",
+        ["Dismount"] = "Descendre de monture",
+        ["Target & attack"] = "Cibler et attaquer",
+        ["Focus target"] = "Focaliser la cible",
+        ["Button editor: drag buttons, tap + to add, x to remove, or tap Bind for spells."] = "Éditeur : glisse un bouton, touche + pour ajouter, x pour retirer, ou Assigner pour un sort.",
+        ["maximum buttons reached (%d)."] = "nombre maximal de boutons atteint (%d).",
+        ["at least one action button is required."] = "au moins un bouton d'action est requis.",
     },
     esES = {
         ["Preset %d"] = "Preajuste %d",
@@ -422,6 +444,28 @@ local L = {
         ["professions are in the spellbook in this version of the game."] = "las profesiones están en el libro de hechizos en esta versión del juego.",
         ["To write, tap 'Tap to type' above the chat; Send posts it."] = "Para escribir, toca 'Toca para escribir' encima del chat; Enviar lo publica.",
         ["Whisper to %s: tap 'Tap to type' above the chat."] = "Susurrar a %s: toca 'Toca para escribir' encima del chat.",
+        ["iPhone Action"] = "iPhone Acción",
+        ["Action cluster"] = "Grupo de acción",
+        ["Action buttons"] = "Botones de acción",
+        ["Primary size"] = "Tamaño principal",
+        ["Skill size"] = "Tamaño de hechizos",
+        ["Arc spread"] = "Amplitud del arco",
+        ["Opacity"] = "Opacidad",
+        ["Edit buttons"] = "Editar botones",
+        ["Add"] = "Añadir",
+        ["Remove"] = "Quitar",
+        ["Bind"] = "Asignar",
+        ["Snap arc"] = "Ajustar al arco",
+        ["Target button"] = "Botón Objetivo",
+        ["Stop cast button"] = "Botón Detener",
+        ["Set switcher"] = "Cambio de grupo",
+        ["Stop casting"] = "Detener lanzamiento",
+        ["Dismount"] = "Desmontar",
+        ["Target & attack"] = "Apuntar y atacar",
+        ["Focus target"] = "Fijar foco",
+        ["Button editor: drag buttons, tap + to add, x to remove, or tap Bind for spells."] = "Editor: arrastra botones, toca + para añadir, x para quitar o Asignar para hechizos.",
+        ["maximum buttons reached (%d)."] = "máximo de botones alcanzado (%d).",
+        ["at least one action button is required."] = "se necesita al menos un botón de acción.",
     },
     deDE = {
         ["Preset %d"] = "Vorlage %d",
@@ -628,6 +672,28 @@ local L = {
         ["professions are in the spellbook in this version of the game."] = "Berufe stehen in dieser Spielversion im Zauberbuch.",
         ["To write, tap 'Tap to type' above the chat; Send posts it."] = "Zum Schreiben tippe über dem Chat auf 'Zum Schreiben tippen'; Senden schickt es ab.",
         ["Whisper to %s: tap 'Tap to type' above the chat."] = "Flüstern an %s: tippe über dem Chat auf 'Zum Schreiben tippen'.",
+        ["iPhone Action"] = "iPhone Aktion",
+        ["Action cluster"] = "Aktionsgruppe",
+        ["Action buttons"] = "Aktionsknöpfe",
+        ["Primary size"] = "Hauptgröße",
+        ["Skill size"] = "Zaubergröße",
+        ["Arc spread"] = "Bogenabstand",
+        ["Opacity"] = "Deckkraft",
+        ["Edit buttons"] = "Knöpfe bearbeiten",
+        ["Add"] = "Hinzufügen",
+        ["Remove"] = "Entfernen",
+        ["Bind"] = "Belegen",
+        ["Snap arc"] = "Am Bogen ausrichten",
+        ["Target button"] = "Ziel-Knopf",
+        ["Stop cast button"] = "Stopp-Knopf",
+        ["Set switcher"] = "Set-Wechsler",
+        ["Stop casting"] = "Zauber abbrechen",
+        ["Dismount"] = "Absitzen",
+        ["Target & attack"] = "Anvisieren & angreifen",
+        ["Focus target"] = "Fokus setzen",
+        ["Button editor: drag buttons, tap + to add, x to remove, or tap Bind for spells."] = "Editor: Knöpfe ziehen, + zum Hinzufügen, x zum Entfernen, oder Belegen für Zauber.",
+        ["maximum buttons reached (%d)."] = "maximale Anzahl an Knöpfen erreicht (%d).",
+        ["at least one action button is required."] = "mindestens ein Aktionsknopf ist erforderlich.",
     },
 }
 
@@ -654,16 +720,74 @@ function ns.NextLanguage()
     ns.db.language = "frFR"
 end
 
-function ns.DuoLayout()
+local LAYOUT_ORDER = { "phone", "duo", "standard" }
+local LAYOUT_LABELS = { phone = "iPhone Action", duo = "iPhone Duo", standard = "Standard" }
+
+function ns.LayoutMode()
     local db = ns.db
-    if not db then return false end
+    if not db then return "standard" end
     if db.layout == nil then
-        if type(db.fan) == "table" and db.fan.seeded then
+        if type(db.cluster) == "table" and db.cluster.seeded then
+            db.layout = "phone"
+        elseif type(db.fan) == "table" and db.fan.seeded then
             db.layout = "duo"
         else
             local width, height = UIParent:GetWidth(), UIParent:GetHeight()
-            db.layout = (height and height > 0 and width / height < 1.75) and "duo" or "standard"
+            local aspect = (height and height > 0) and (width / height) or 0
+            if aspect >= 1.90 then
+                db.layout = "phone"
+            elseif aspect > 0 and aspect < 1.75 then
+                db.layout = "duo"
+            else
+                db.layout = "standard"
+            end
         end
     end
-    return db.layout == "duo"
+    if db.layout ~= "phone" and db.layout ~= "duo" and db.layout ~= "standard" then
+        db.layout = "standard"
+    end
+    return db.layout
+end
+
+function ns.NextLayoutMode()
+    local current = ns.LayoutMode()
+    for index, mode in ipairs(LAYOUT_ORDER) do
+        if mode == current then
+            ns.db.layout = LAYOUT_ORDER[index % #LAYOUT_ORDER + 1]
+            return ns.db.layout
+        end
+    end
+    ns.db.layout = "phone"
+    return ns.db.layout
+end
+
+function ns.LayoutModeLabel(mode)
+    return ns.T(LAYOUT_LABELS[mode or ns.LayoutMode()] or "Standard")
+end
+
+function ns.PhoneLayout()
+    return ns.LayoutMode() == "phone"
+end
+
+function ns.DuoLayout()
+    return ns.LayoutMode() == "duo"
+end
+
+function ns.CompactLayout()
+    local mode = ns.LayoutMode()
+    return mode == "phone" or mode == "duo"
+end
+
+-- Landscape safe margins on slab phones (such as iPhone 17 Pro Max, 19.5:9) so HUD elements
+-- stay clear of the Dynamic Island cutout, curved corners, and Home Indicator bar.
+function ns.SafeInsetX()
+    if not ns.PhoneLayout() then return 0 end
+    local width = UIParent and UIParent.GetWidth and UIParent:GetWidth() or 0
+    return math.floor(width * 0.055 + 0.5)
+end
+
+function ns.SafeInsetBottom()
+    if not ns.PhoneLayout() then return 0 end
+    local height = UIParent and UIParent.GetHeight and UIParent:GetHeight() or 0
+    return math.floor(height * 0.045 + 0.5)
 end

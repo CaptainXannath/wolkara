@@ -2,7 +2,7 @@
 ## Title: Interface mobile |cff66ccff(WolkaraForever)|r
 ## Notes: Roues de sorts, boutons libres, raccourcis, barres de vie et chat pensés pour le tactile.
 ## Author: scarrdi94, pookee (ExoGroupe)
-## Version: 1.0.4
+## Version: 1.0.5
 ## SavedVariablesPerCharacter: WolkaraRoueDB
 
 Core.lua
@@ -15,6 +15,7 @@ Wheels.lua
 Free.lua
 Turn.lua
 Fan.lua
+ActionCluster.lua
 QuickBar.lua
 EditMode.lua
 Controls.lua

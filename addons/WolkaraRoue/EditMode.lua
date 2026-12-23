@@ -25,6 +25,10 @@ end
 
 function ns.EnterEditMode(slot)
     if InCombatLockdown() then ns.Print(ns.T("customize out of combat.")); return end
+    if ns.ActionCluster and ns.ActionCluster:Enabled() then
+        ns.ActionCluster:EnterEditor()
+        return
+    end
     ns.editMode = true
     ns.slotEditing = true
     local quick = ns.db and ns.db.quick

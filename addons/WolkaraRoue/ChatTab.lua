@@ -24,7 +24,16 @@ local function Settings()
 end
 ChatTab.Settings = function() return Settings() end
 
-local function On() return ns.DuoLayout() and Settings().enabled and ns.db.chat and ns.db.chat.custom end
+local function IsCompact()
+    if ns.CompactLayout then return ns.CompactLayout() end
+    return ns.DuoLayout and ns.DuoLayout() or false
+end
+
+local function PillBottom()
+    return PILL_Y + (ns.SafeInsetBottom and ns.SafeInsetBottom() or 0)
+end
+
+local function On() return IsCompact() and Settings().enabled and ns.db.chat and ns.db.chat.custom end
 local function Panel() return _G.WolkaraMobileChat end
 local function Ticker() return _G.WolkaraMobileChatTicker end
 
@@ -39,7 +48,7 @@ local function PlacePeek()
     local ticker = Ticker()
     if not ticker then return end
     ticker:ClearAllPoints()
-    ticker:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, PILL_Y + PILL_H + 6)
+    ticker:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, PillBottom() + PILL_H + 6)
     ticker:SetWidth(UIParent:GetWidth() * PEEK_W)
     local size = (ns.db and ns.db.chat and tonumber(ns.db.chat.fontSize)) or 16
     ticker:SetHeight(size * PEEK_LINES + 14)
@@ -162,7 +171,7 @@ function ChatTab:Layout()
     if not tab then return end
     Hook()
     tab:ClearAllPoints()
-    tab:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, PILL_Y)
+    tab:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, PillBottom())
     tab:SetHitRectInsets(-6, -6, -8, -4)
     Apply()
 end

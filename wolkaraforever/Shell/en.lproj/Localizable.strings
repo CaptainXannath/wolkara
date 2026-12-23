@@ -68,6 +68,7 @@
 "home.launcher.interfaceSetup.template.plain" = "Plain (fixed sticks)";
 "home.launcher.interfaceSetup.template.duo" = "Duo (floating sticks, corner jump)";
 "home.launcher.interfaceSetup.template.duo-addon" = "Duo with room for an add-on";
+"home.launcher.interfaceSetup.template.iphone-action" = "iPhone Action (widescreen floating + action cluster)";
 "home.launcher.interfaceSetup.save" = "Save This Layout…";
 "home.launcher.interfaceSetup.saveTitle" = "Save Layout";
 "home.launcher.interfaceSetup.savePlaceholder" = "Name";
@@ -486,6 +487,9 @@
 "touch.zone.hint" = "Presses the controller button shown while you touch it. In the layout editor, tap it to choose another button.";
 "touch.zone.editing" = "Editing";
 "touch.zone.choose" = "Button this zone sends";
+"touch.zone.remove" = "Remove button";
+"touch.gamepad.addZone" = "+ Add button";
+"touch.settings.iphoneAction" = "iPhone Action preset";
 "touch.settings.reset" = "Reset to defaults";
 "touch.leave" = "Leave the game";
 "touch.leave.hint" = "Closes WolkaraForever and the game; anything the game has not saved is lost. Open WolkaraForever again to start it.";

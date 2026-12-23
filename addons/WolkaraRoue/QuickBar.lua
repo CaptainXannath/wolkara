@@ -42,8 +42,13 @@ end
 
 Quick.Settings = function() return Settings() end
 
+local function IsCompact()
+    if ns.CompactLayout then return ns.CompactLayout() end
+    return ns.DuoLayout and ns.DuoLayout() or false
+end
+
 function Quick:Enabled()
-    return ns.DuoLayout() and type(ns.db.quick) == "table" and ns.db.quick.enabled == true
+    return IsCompact() and type(ns.db.quick) == "table" and ns.db.quick.enabled == true
 end
 
 local function Seed(quick)
@@ -147,12 +152,13 @@ end
 function Quick:Layout()
     if not container or InCombatLockdown() then return end
     local quick = Settings()
-    if not quick.enabled or not ns.DuoLayout() then container:Hide(); handle:Hide(); return end
+    if not quick.enabled or not IsCompact() then container:Hide(); handle:Hide(); return end
 
+    local insetX = ns.SafeInsetX and ns.SafeInsetX() or 0
     local top = UIParent:GetHeight() * TOP
     local size = quick.size
     local pagerHeight = math.floor(size * 0.55)
-    local x = EDGE + TAB_W + 6
+    local x = insetX + EDGE + TAB_W + 6
     local first = top + pagerHeight + GAP
     local height = pagerHeight + GAP + quick.count * size + (quick.count - 1) * GAP
 
@@ -166,7 +172,7 @@ function Quick:Layout()
     handle:ClearAllPoints()
     handle:SetSize(TAB_W, TAB_H)
     handle:SetHitRectInsets(-6, -8, -10, -10)
-    handle:SetPoint("TOPLEFT", UIParent, "TOPLEFT", EDGE, -(top + (height - TAB_H) / 2))
+    handle:SetPoint("TOPLEFT", UIParent, "TOPLEFT", insetX + EDGE, -(top + (height - TAB_H) / 2))
 
     for page = 1, PAGES do
         for index, button in ipairs(slots[page]) do

@@ -7,10 +7,18 @@ ns.Polish = Polish
 local hider = CreateFrame("Frame")
 hider:Hide()
 
+local function IsCompact()
+    if ns.CompactLayout then return ns.CompactLayout() end
+    return ns.DuoLayout and ns.DuoLayout() or false
+end
+
 local function Slots()
     local list = {}
     for page = 1, 2 do for index = 1, 10 do list[#list + 1] = _G["WolkaraMobileFan" .. page .. "Skill" .. index] end end
     for page = 1, 5 do for index = 1, 5 do list[#list + 1] = _G["WolkaraMobileQuick" .. page .. "Slot" .. index] end end
+    if ns.ActionCluster and ns.ActionCluster.Buttons then
+        for _, button in ipairs(ns.ActionCluster:Buttons()) do list[#list + 1] = button end
+    end
     return list
 end
 
@@ -170,7 +178,7 @@ local function CheckHealth()
         local most = UnitHealthMax("player")
         return most > 0 and not UnitIsDeadOrGhost("player") and UnitHealth("player") / most < 0.3
     end)
-    local show = ok and low and ns.DuoLayout() or false
+    local show = ok and low and IsCompact() or false
     if show ~= edge:IsShown() then
         edge:SetShown(show)
         if show then edge.pulse:Play() else edge.pulse:Stop() end
@@ -221,7 +229,24 @@ function ns.PresetName(slot) return (ns.T("Preset %d")):format(slot) end
 function ns.SavePreset(slot)
     if InCombatLockdown() or not ns.db then ns.Print(ns.T("change the controls out of combat.")); return end
     ns.db.layouts = ns.db.layouts or {}
-    ns.db.layouts[slot] = { fan = Copy(ns.db.fan and ns.db.fan.pages), quick = Copy(ns.db.quick and ns.db.quick.pages) }
+    local clusterSnap = nil
+    if type(ns.db.cluster) == "table" then
+        clusterSnap = {
+            count = ns.db.cluster.count,
+            pages = Copy(ns.db.cluster.pages),
+            positions = Copy(ns.db.cluster.positions),
+            scales = Copy(ns.db.cluster.scales),
+            primarySize = ns.db.cluster.primarySize,
+            skillSize = ns.db.cluster.skillSize,
+            spread = ns.db.cluster.spread,
+            alpha = ns.db.cluster.alpha,
+        }
+    end
+    ns.db.layouts[slot] = {
+        fan = Copy(ns.db.fan and ns.db.fan.pages),
+        quick = Copy(ns.db.quick and ns.db.quick.pages),
+        cluster = clusterSnap,
+    }
     ns.db.presetActive = slot
     ns.Print((ns.T("Preset saved: %s.")):format(ns.PresetName(slot)))
     ns.MarkChanged()
@@ -233,6 +258,10 @@ function ns.LoadPreset(slot)
     if not saved then ns.Print((ns.T("%s is empty: save to it first.")):format(ns.PresetName(slot))); return end
     if saved.fan and ns.db.fan then ns.db.fan.pages = Copy(saved.fan) end
     if saved.quick and ns.db.quick then ns.db.quick.pages = Copy(saved.quick) end
+    if type(saved.cluster) == "table" and ns.ActionCluster then
+        local target = ns.ActionCluster.Settings()
+        for key, value in pairs(saved.cluster) do target[key] = Copy(value) end
+    end
     ns.db.presetActive = slot
     ns.Print((ns.T("Preset loaded: %s.")):format(ns.PresetName(slot)))
     ns.MarkChanged(); ns.Layout(); ns.Refresh()
@@ -249,7 +278,7 @@ end
 
 function Polish:Layout()
     if InCombatLockdown() then return end
-    local duo = ns.DuoLayout()
+    local compact = IsCompact()
     for _, button in ipairs(Slots()) do PressFeedback(button) end
     playerBar:ClearAllPoints()
     playerBar:SetPoint("BOTTOM", UIParent, "BOTTOM", 13, UIParent:GetHeight() * 0.36)
@@ -259,8 +288,8 @@ function Polish:Layout()
     for _, name in ipairs({ "PlayerCastingBarFrame", "CastingBarFrame" }) do
         local frame = _G[name]
         if frame then
-            if duo and frame:GetParent() ~= hider then frame.wmHome = frame:GetParent(); frame:SetParent(hider)
-            elseif not duo and frame:GetParent() == hider then frame:SetParent(frame.wmHome or UIParent) end
+            if compact and frame:GetParent() ~= hider then frame.wmHome = frame:GetParent(); frame:SetParent(hider)
+            elseif not compact and frame:GetParent() == hider then frame:SetParent(frame.wmHome or UIParent) end
         end
     end
     for _, name in ipairs({ "WolkaraMobilePicker", "WolkaraMobileControls", "WolkaraMobileBuffPanel", "WolkaraMobileChat", "WolkaraMobileSettings" }) do
@@ -281,7 +310,7 @@ function Polish:Layout()
         end
     end
     CheckHealth()
-    if duo and ns.db and not ns.db.tipsSeen and C_Timer and C_Timer.After then
+    if compact and ns.db and not ns.db.tipsSeen and C_Timer and C_Timer.After then
         ns.db.tipsSeen = true
         C_Timer.After(3, function() if not InCombatLockdown() then ns.ShowTips() end end)
     end
@@ -290,7 +319,7 @@ end
 ns.On("SPELL_ACTIVATION_OVERLAY_GLOW_SHOW", function(spellID) if ns.db then ShowProcs(spellID, true) end end)
 ns.On("SPELL_ACTIVATION_OVERLAY_GLOW_HIDE", function(spellID) if ns.db then ShowProcs(spellID, false) end end)
 local function Cast(unit)
-    if not ns.db or not ns.DuoLayout() then return end
+    if not ns.db or not IsCompact() then return end
     if unit == "player" then StartCast(playerBar, "player") elseif unit == "target" then StartCast(targetBar, "target") end
 end
 local function Stop(unit)
@@ -302,6 +331,6 @@ end
 for _, event in ipairs({ "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_CHANNEL_STOP" }) do
     ns.On(event, Stop)
 end
-ns.On("PLAYER_TARGET_CHANGED", function() if ns.db and ns.DuoLayout() then StartCast(targetBar, "target") end end)
+ns.On("PLAYER_TARGET_CHANGED", function() if ns.db and IsCompact() then StartCast(targetBar, "target") end end)
 ns.On("UNIT_HEALTH", function(unit) if unit == "player" and ns.db then CheckHealth() end end)
 ns.On("UNIT_MAXHEALTH", function(unit) if unit == "player" and ns.db then CheckHealth() end end)

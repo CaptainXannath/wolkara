@@ -9,8 +9,12 @@ local _, ns = ...
 -- Les actions toutes faites du sélecteur : des lignes de macro que le jeu exécute lui-même.
 ns.BUILTIN = {
     { kind = "macrotext", id = "/targetenemy", name = "Target enemy", icon = "Interface\\Icons\\Ability_Hunter_SniperShot" },
+    { kind = "macrotext", id = "/targetenemy [noexists][dead]\n/startattack", name = "Target & attack", icon = "Interface\\Icons\\Ability_DualWield" },
     { kind = "macrotext", id = "/startattack", name = "Auto attack", icon = "Interface\\Icons\\INV_Sword_04" },
+    { kind = "macrotext", id = "/stopcasting", name = "Stop casting", icon = "Interface\\Icons\\Spell_Shadow_SacrificialShield" },
+    { kind = "macrotext", id = "/dismount", name = "Dismount", icon = "Interface\\Icons\\Ability_Mount_RidingHorse" },
     { kind = "macrotext", id = "/assist", name = "Assist", icon = "Interface\\Icons\\Ability_Warrior_BattleShout" },
+    { kind = "macrotext", id = "/focus", name = "Focus target", icon = "Interface\\Icons\\Ability_EyeOfTheOwl" },
     { kind = "macrotext", id = "/targetfriend", name = "Target friend", icon = "Interface\\Icons\\Spell_Holy_Heal" },
     { kind = "macrotext", id = "/cleartarget", name = "Clear target", icon = "Interface\\Icons\\Spell_Shadow_Teleport" },
     { kind = "macrotext", id = "/follow", name = "Follow", icon = "Interface\\Icons\\Ability_Rogue_Sprint" },

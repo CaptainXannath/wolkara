@@ -65,6 +65,7 @@
 "home.launcher.interfaceSetup.template.plain" = "Simple (sticks fixes)";
 "home.launcher.interfaceSetup.template.duo" = "Duo (sticks flottants, saut dans le coin)";
 "home.launcher.interfaceSetup.template.duo-addon" = "Duo avec la place pour un add-on";
+"home.launcher.interfaceSetup.template.iphone-action" = "iPhone Action (grand écran flottant + grappe d’action)";
 "home.launcher.interfaceSetup.save" = "Enregistrer cette disposition…";
 "home.launcher.interfaceSetup.saveTitle" = "Enregistrer la disposition";
 "home.launcher.interfaceSetup.savePlaceholder" = "Nom";
@@ -486,6 +487,9 @@
 "touch.zone.hint" = "Enfonce le bouton de manette affiché tant que vous la touchez. Dans l’éditeur de disposition, touchez-la pour en choisir un autre.";
 "touch.zone.editing" = "En cours de modification";
 "touch.zone.choose" = "Bouton envoyé par cette zone";
+"touch.zone.remove" = "Retirer le bouton";
+"touch.gamepad.addZone" = "+ Bouton";
+"touch.settings.iphoneAction" = "Modèle iPhone Action";
 "touch.settings.reset" = "Rétablir les réglages par défaut";
 "touch.leave" = "Quitter le jeu";
 "touch.leave.hint" = "Ferme WolkaraForever et le jeu ; tout ce que le jeu n’a pas enregistré est perdu. Rouvrez WolkaraForever pour le relancer.";

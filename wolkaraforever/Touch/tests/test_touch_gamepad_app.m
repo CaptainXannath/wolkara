@@ -261,11 +261,13 @@ static void TestPreferences(void) {
     assert(CGRectEqualToRect([layout frameForItem:@"menu" defaultFrame:frame inBounds:bounds],frame));
     // Templates and saved arrangements: the layout is data the user can keep and come back to.
     [layout reset];
-    assert([AKGamepadLayout templateNames].count==3);
+    assert([AKGamepadLayout templateNames].count==4);
     [layout applyTemplateNamed:@"plain"];
     assert(!layout.sticksOnly && !layout.floatingSticks && layout.keepFree.count==0);
     [layout applyTemplateNamed:@"duo"];
     assert(layout.sticksOnly && layout.floatingSticks && layout.keepFree.count==0);
+    [layout applyTemplateNamed:@"iphone-action"];
+    assert(layout.sticksOnly && layout.floatingSticks && layout.keepFree.count==4 && layout.abilityZones.count==1);
     [layout applyTemplateNamed:@"duo-addon"];
     assert(layout.floatingSticks && layout.keepFree.count==2);
     assert([layout saveAsProfileNamed:@"test-setup"]);

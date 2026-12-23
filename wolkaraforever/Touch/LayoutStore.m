@@ -28,7 +28,10 @@ static NSMutableDictionary *StoredValues(NSUserDefaults *defaults) {
 
 // The starting points. "plain" is the fixed rings every release through v1.0.9 had; "duo" is
 // the mobile arrangement with nothing reserved; "duo-addon" reserves the left edge and the
-// bottom centre, where an installed interface usually puts a bar and a chat strip.
+// bottom centre, where an installed interface usually puts a bar and a chat strip;
+// "iphone-action" reserves the right-thumb action cluster, left quick bar + Dynamic Island edge,
+// top HUD strip, and bottom chat strip on 19.5:9 slab phones, placing a native Jump (A) button
+// beside the cluster.
 static NSDictionary<NSString *, NSDictionary<NSString *, id> *> *Templates(void) {
     static NSDictionary *templates;
     static dispatch_once_t once;
@@ -40,6 +43,22 @@ static NSDictionary<NSString *, NSDictionary<NSString *, id> *> *Templates(void)
                 @{@"x":@0.0, @"y":@0.30, @"w":@0.13, @"h":@0.70},
                 @{@"x":@0.28, @"y":@0.925, @"w":@0.44, @"h":@0.075},
             ]},
+            @"iphone-action": @{
+                @"sticksOnly":@YES,
+                @"floatingSticks":@YES,
+                @"opacity":@0.75,
+                @"moveSensitivity":@0.85,
+                @"cameraSensitivity":@0.80,
+                @"keepFree":@[
+                    @{@"x":@0.65, @"y":@0.38, @"w":@0.35, @"h":@0.62},
+                    @{@"x":@0.0, @"y":@0.24, @"w":@0.14, @"h":@0.72},
+                    @{@"x":@0.0, @"y":@0.0, @"w":@1.0, @"h":@0.24},
+                    @{@"x":@0.28, @"y":@0.86, @"w":@0.37, @"h":@0.14},
+                ],
+                @"abilityZones":@[
+                    @{@"element":GCInputButtonA, @"x":@0.60, @"y":@0.82},
+                ],
+            },
         };
     });
     return templates;

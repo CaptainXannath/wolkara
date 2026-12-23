@@ -360,7 +360,7 @@ local function LayoutDuoPanel(width, height)
 end
 
 local function LayoutPanel(width, height)
-    if ns.DuoLayout and ns.DuoLayout() then return LayoutDuoPanel(width, height) end
+    if (ns.CompactLayout and ns.CompactLayout()) or (ns.DuoLayout and ns.DuoLayout()) then return LayoutDuoPanel(width, height) end
     hint:Show()
     panel:SetSize(width, height)
     close:SetSize(ARROW, ROW)

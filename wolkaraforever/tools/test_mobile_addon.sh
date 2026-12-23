@@ -50,4 +50,5 @@ luajit wolkaraforever/tools/tests/test_mobile_addon_settings.lua "$addon/Core.lu
 luajit wolkaraforever/tools/tests/test_mobile_addon_migration.lua "$addon/Core.lua"
 luajit wolkaraforever/tools/tests/test_mobile_addon_api.lua "$addon/Core.lua"
 luajit wolkaraforever/tools/tests/test_mobile_addon_duo.lua "$addon"
+luajit wolkaraforever/tools/tests/test_mobile_addon_cluster.lua "$addon"
 

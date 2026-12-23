@@ -68,6 +68,7 @@
 "home.launcher.interfaceSetup.template.plain" = "Einfach (feste Sticks)";
 "home.launcher.interfaceSetup.template.duo" = "Duo (schwebende Sticks, Sprung in der Ecke)";
 "home.launcher.interfaceSetup.template.duo-addon" = "Duo mit Platz für ein Add-on";
+"home.launcher.interfaceSetup.template.iphone-action" = "iPhone Aktion (Breitbild schwebend + Aktionsgruppe)";
 "home.launcher.interfaceSetup.save" = "Dieses Layout sichern…";
 "home.launcher.interfaceSetup.saveTitle" = "Layout sichern";
 "home.launcher.interfaceSetup.savePlaceholder" = "Bezeichnung";
@@ -484,6 +485,9 @@
 "touch.zone.hint" = "Drückt die angezeigte Controller-Taste, solange Sie sie berühren. Im Layout-Editor tippen, um eine andere Taste zu wählen.";
 "touch.zone.editing" = "Wird bearbeitet";
 "touch.zone.choose" = "Taste dieser Zone";
+"touch.zone.remove" = "Taste entfernen";
+"touch.gamepad.addZone" = "+ Taste";
+"touch.settings.iphoneAction" = "iPhone-Aktion-Vorlage";
 "touch.settings.reset" = "Auf Standard zurücksetzen";
 "touch.leave" = "Spiel verlassen";
 "touch.leave.hint" = "Schließt WolkaraForever und damit das Spiel; was das Spiel nicht gespeichert hat, geht verloren. Öffnen Sie WolkaraForever erneut, um es wieder zu starten.";

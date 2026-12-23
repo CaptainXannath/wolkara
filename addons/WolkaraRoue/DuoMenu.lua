@@ -103,6 +103,10 @@ function DuoMenu:Init()
     edit:RegisterForClicks("AnyUp")
     edit:SetScript("OnClick", function()
         if InCombatLockdown() then ns.Print(ns.T("customize out of combat.")); return end
+        if ns.ActionCluster and ns.ActionCluster:Enabled() then
+            ns.ActionCluster:ToggleEditor()
+            return
+        end
         if ns.editMode then ns.ExitEditMode() elseif ns.EnterEditMode then ns.EnterEditMode(nil) end
     end)
     Decorate(edit, "Interface\\Icons\\INV_Misc_Book_09", 34)
@@ -154,23 +158,28 @@ local function Arrange()
 end
 
 local minimapHome
-local function PlaceMinimap(duo)
+local function PlaceMinimap(compact, insetX)
     local cluster = _G.MinimapCluster
     if not cluster or InCombatLockdown() then return end
     if not minimapHome then minimapHome = { cluster:GetPoint(1) } end
     local point, relative, relativePoint, x, y = unpack(minimapHome)
     if not point then return end
     cluster:ClearAllPoints()
-    cluster:SetPoint(point, relative, relativePoint, (x or 0) + (duo and -22 or 0), (y or 0) + (duo and -8 or 0))
+    local dx = compact and (-(insetX or 0) - 22) or 0
+    cluster:SetPoint(point, relative, relativePoint, (x or 0) + dx, (y or 0) + (compact and -8 or 0))
 end
 
 function ns.DuoMenuLayout()
     if not panel or InCombatLockdown() then return end
-    local duo = ns.DuoLayout() and not (ns.Fan and not ns.Fan:Enabled())
+    local isPhone = ns.PhoneLayout and ns.PhoneLayout() or false
+    local isCompact = (ns.CompactLayout and ns.CompactLayout()) or (ns.DuoLayout and ns.DuoLayout()) or false
+    local hasControls = (ns.ActionCluster and ns.ActionCluster:Enabled()) or (ns.Fan and ns.Fan:Enabled())
+    local compact = isCompact and hasControls
+    local insetX = ns.SafeInsetX and ns.SafeInsetX() or 0
     local shortcuts = _G.WolkaraMobileShortcuts
-    MinimapOpensMap(duo)
-    PlaceMinimap(duo)
-    if not duo then
+    MinimapOpensMap(compact)
+    PlaceMinimap(compact, insetX)
+    if not compact then
         tab:Hide(); panel:Hide(); bags:Hide(); edit:Hide()
         return
     end
@@ -178,7 +187,7 @@ function ns.DuoMenuLayout()
     Arrange()
     local H = UIParent:GetHeight()
     tab:ClearAllPoints()
-    tab:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -8, -H * 0.245)
+    tab:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -insetX - 8, -H * (isPhone and 0.28 or 0.245))
     tab:SetHitRectInsets(-6, -6, -6, -6)
     tab:Show()
     edit:ClearAllPoints()
@@ -188,7 +197,11 @@ function ns.DuoMenuLayout()
     panel:ClearAllPoints()
     panel:SetPoint("TOPRIGHT", tab, "TOPLEFT", -6, 0)
     bags:ClearAllPoints()
-    bags:SetPoint("CENTER", UIParent, "BOTTOMRIGHT", -H * 0.229, H * 0.476)
+    if isPhone then
+        bags:SetPoint("TOPRIGHT", edit, "BOTTOMRIGHT", 0, -18)
+    else
+        bags:SetPoint("CENTER", UIParent, "BOTTOMRIGHT", -H * 0.229, H * 0.476)
+    end
     bags:SetHitRectInsets(-6, -6, -6, -6)
     bags:Show()
 end

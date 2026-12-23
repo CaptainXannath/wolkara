@@ -120,9 +120,14 @@ local function InParty()
     return (GetNumSubgroupMembers and GetNumSubgroupMembers() or 0) > 0
 end
 
+local function IsCompact()
+    if ns.CompactLayout then return ns.CompactLayout() end
+    return ns.DuoLayout and ns.DuoLayout() or false
+end
+
 function Party:Layout()
     if not frames[1] or InCombatLockdown() then return end
-    local on = ns.DuoLayout() and ns.db.hud and ns.db.hud.enabled ~= false and ns.db.partyFrames ~= false
+    local on = IsCompact() and ns.db.hud and ns.db.hud.enabled ~= false and ns.db.partyFrames ~= false
     local player = _G.WolkaraMobilePlayer
     for i, frame in ipairs(frames) do
         if on then
@@ -156,7 +161,7 @@ for _, event in ipairs({ "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_UPDATE", "
     ns.On(event, Changed)
 end
 ns.On("GROUP_ROSTER_UPDATE", function()
-    if not ns.db or not ns.DuoLayout() then return end
+    if not ns.db or not IsCompact() then return end
     MakeRoom(InParty())
     Party:Refresh()
 end)

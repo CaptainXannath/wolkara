@@ -392,7 +392,7 @@ static const CGFloat AKFloatRightMinX = 0.64, AKFloatRightMinY = 0.25, AKFloatRi
     AKGamepadButton *_jumpButton;
     NSMutableDictionary<NSString *,NSValue *> *_dragOrigins;
     UIView *_settings;
-    UIButton *_editDone;
+    UIButton *_editDone, *_editAddZone;
     UILabel *_hint;
     UISwitch *_editSwitch, *_hapticsSwitch, *_overlaySwitch, *_swapShouldersSwitch, *_sticksOnlySwitch;
     UISwitch *_floatingSwitch, *_simpleSwitch, *_stickButtonsSwitch;
@@ -476,6 +476,13 @@ static const CGFloat AKFloatRightMinX = 0.64, AKFloatRightMinY = 0.25, AKFloatRi
         _editDone.accessibilityIdentifier = @"wolkaraforever.layout.done";
         [_editDone addTarget:self action:@selector(finishConfiguration) forControlEvents:UIControlEventTouchUpInside];
         [self addSubview:_editDone];
+        _editAddZone = [UIButton buttonWithType:UIButtonTypeSystem];
+        [_editAddZone setTitle:AKHostLocalized(@"touch.gamepad.addZone") forState:UIControlStateNormal];
+        _editAddZone.backgroundColor = [UIColor colorWithRed:0.12 green:0.32 blue:0.18 alpha:0.96];
+        _editAddZone.tintColor = UIColor.whiteColor; _editAddZone.layer.cornerRadius = 14;
+        _editAddZone.accessibilityIdentifier = @"wolkaraforever.layout.addZone";
+        [_editAddZone addTarget:self action:@selector(addAbilityZoneTapped) forControlEvents:UIControlEventTouchUpInside];
+        [self addSubview:_editAddZone];
         _hint = [UILabel new]; _hint.text = AKHostLocalized(@"touch.gamepad.dragHint");
         _hint.font = [UIFont systemFontOfSize:13 weight:UIFontWeightMedium];
         _hint.textColor = UIColor.whiteColor; _hint.textAlignment = NSTextAlignmentCenter;
@@ -646,6 +653,7 @@ static const CGFloat AKFloatRightMinX = 0.64, AKFloatRightMinY = 0.25, AKFloatRi
         zone.accessibilityValue = self.editing ? AKHostLocalized(@"touch.zone.editing") : nil;
         [self updateZoneMenuForZone:zone atIndex:index];
     }
+    [self updateSettingsZoneCount];
     [self updateAppearance];
     [self setNeedsLayout];
 }
@@ -677,6 +685,19 @@ static const CGFloat AKFloatRightMinX = 0.64, AKFloatRightMinY = 0.25, AKFloatRi
         action.state = [element isEqualToString:zone.element] ? UIMenuElementStateOn : UIMenuElementStateOff;
         [actions addObject:action];
     }
+    UIAction *removeAction = [UIAction actionWithTitle:AKHostLocalized(@"touch.zone.remove")
+                                                 image:[UIImage systemImageNamed:@"trash"]
+                                            identifier:nil
+                                               handler:^(__unused UIAction *chosen) {
+        AKGamepadOverlay *overlay = weakSelf;
+        if (!overlay) return;
+        [overlay->_preferences removeAbilityZoneAtIndex:index];
+        [overlay->_preferences save];
+        [overlay syncAbilityZones];
+        [overlay updateSettingsZoneCount];
+    }];
+    removeAction.attributes = UIMenuElementAttributesDestructive;
+    [actions addObject:removeAction];
     zone.menu = [UIMenu menuWithTitle:AKHostLocalized(@"touch.zone.choose") children:actions];
     zone.showsMenuAsPrimaryAction = YES;
 }
@@ -717,8 +738,10 @@ static const CGFloat AKFloatRightMinX = 0.64, AKFloatRightMinY = 0.25, AKFloatRi
     [self updateSettingsZoneCount];
 }
 - (void)updateSettingsZoneCount {
-    if (!_addZoneButton) return;
     NSUInteger count = _preferences.abilityZones.count;
+    _editAddZone.enabled = count < 6;
+    _editAddZone.alpha = count < 6 ? 1.0 : 0.45;
+    if (!_addZoneButton) return;
     _addZoneButton.enabled = count < 6;
     _clearZoneButton.enabled = count > 0;
     _clearZoneButton.accessibilityValue = AKHostLocalizedFormat(@"touch.settings.abilityZones.count", count);
@@ -796,7 +819,7 @@ static const CGFloat AKFloatRightMinX = 0.64, AKFloatRightMinY = 0.25, AKFloatRi
         zone.enabled = !self.configuring || _editing;
     }
     _leftStick.enabled = _rightStick.enabled = !self.configuring;
-    _editDone.hidden = _hint.hidden = !_editing;
+    _editDone.hidden = _editAddZone.hidden = _hint.hidden = !_editing;
     _editGrid.hidden = _editAxes.hidden = !_editing;
     BOOL floating = [self floatingActive];
     // Leaving the floating arrangement - the switch, the settings, a mode change - lets go of
@@ -873,18 +896,18 @@ static const CGFloat AKFloatRightMinX = 0.64, AKFloatRightMinY = 0.25, AKFloatRi
     if (size.width <= 0 || size.height <= 0) return nil;
     CGFloat h = size.height;
     CGFloat fx = point.x / size.width, fy = point.y / h;
-    // The areas the player reserved come first and win outright: a touch there belongs to the
-    // game, or to whatever was installed in it.
+    // An ability zone is an explicit native button the player placed, so it responds even if
+    // dragged inside a keep-free area (for example, placing Jump beside an action cluster).
+    for (AKGamepadButton *zone in _zoneButtons) {
+        if (zone.hidden) continue;
+        if (CGRectContainsPoint(zone.frame, point)) return zone;
+    }
+    // The areas the player reserved come next and win outright over the floating sticks: a touch
+    // there belongs to the game, or to whatever add-on buttons were placed there.
     for (NSDictionary<NSString *, NSNumber *> *area in _preferences.keepFree) {
         CGFloat ax = area[@"x"].doubleValue, ay = area[@"y"].doubleValue;
         CGFloat aw = area[@"w"].doubleValue, ah = area[@"h"].doubleValue;
         if (fx >= ax && fx <= ax + aw && fy >= ay && fy <= ay + ah) return nil;
-    }
-    // An ability zone is the player's own surface and sits inside a thumb's half, so it is
-    // answered before the halves are: a zone under the camera thumb is still the zone.
-    for (AKGamepadButton *zone in _zoneButtons) {
-        if (zone.hidden) continue;
-        if (CGRectContainsPoint(zone.frame, point)) return zone;
     }
     CGFloat corner = hypot(size.width - point.x, h - point.y);
     if (corner <= AKFloatJumpRadius * h) {
@@ -1000,7 +1023,8 @@ static const CGFloat AKJumpReachOuter = 146, AKJumpReachInner = 50, AKJumpReachA
             ? CGRectMake(CGRectGetMidX(self.bounds)-22,CGRectGetMaxY(safe)-8-44-8-44,44,44)
             : CGRectMake(CGRectGetMidX(self.bounds)-22,bottom-side+190*side/216-22,44,44))
         baseSize:CGSizeMake(44,44) safe:safe];
-    _editDone.frame = CGRectMake(CGRectGetMidX(safe)-70,CGRectGetMinY(safe)+60,140,40);
+    _editDone.frame = CGRectMake(CGRectGetMidX(safe)-136,CGRectGetMinY(safe)+60,132,40);
+    _editAddZone.frame = CGRectMake(CGRectGetMidX(safe)+4,CGRectGetMinY(safe)+60,132,40);
     _hint.frame = CGRectMake(CGRectGetMidX(safe)-150,CGRectGetMinY(safe)+103,300,22);
     if (_settings) {
         // Mobile: the fixed toolbar sits at the bottom, so the sheet hangs from the top.
@@ -1166,6 +1190,11 @@ static const CGFloat AKJumpReachOuter = 146, AKJumpReachInner = 50, AKJumpReachA
         floatingRow.axis = UILayoutConstraintAxisHorizontal; floatingRow.alignment = UIStackViewAlignmentCenter;
         [self fitSettingsRow:floatingRow];
         [options addArrangedSubview:floatingRow];
+        UIButton *iphonePreset = [UIButton buttonWithType:UIButtonTypeSystem];
+        [iphonePreset setTitle:AKHostLocalized(@"touch.settings.iphoneAction") forState:UIControlStateNormal];
+        iphonePreset.accessibilityIdentifier = @"wolkaraforever.controls.iphoneActionPreset";
+        [iphonePreset addTarget:self action:@selector(applyIPhoneActionPreset) forControlEvents:UIControlEventTouchUpInside];
+        [options addArrangedSubview:iphonePreset];
     }
     // Triggers on the outside is a choice about two controls Simple does not draw, so in Simple
     // the row stays where it is and its switch is not usable. A row that vanished and came back
@@ -1291,6 +1320,22 @@ static const CGFloat AKJumpReachOuter = 146, AKJumpReachInner = 50, AKJumpReachA
 }
 - (void)floatingChanged:(UISwitch *)sender {
     [self reset]; _preferences.floatingSticks = sender.on; [_preferences save];
+    [self updateAppearance];
+}
+- (void)applyIPhoneActionPreset {
+    [self reset];
+    [_preferences applyTemplateNamed:@"iphone-action"];
+    [_preferences save];
+    if (_sliders.count > 0) _sliders[0].value = 1 - _preferences.opacity;
+    if (_sliders.count > 4) {
+        _sliders[3].value = _preferences.moveSensitivity;
+        _sliders[4].value = _preferences.cameraSensitivity;
+    }
+    _sticksOnlySwitch.on = _preferences.sticksOnly;
+    _floatingSwitch.on = _preferences.floatingSticks;
+    [self syncAbilityZones];
+    [self updateSettingsZoneCount];
+    [self updateValues];
     [self updateAppearance];
 }
 - (void)hapticsChanged:(UISwitch *)sender {

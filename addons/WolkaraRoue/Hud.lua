@@ -214,7 +214,9 @@ local function Update(frame)
 end
 
 function Hud:Init()
-    player = Unit("WolkaraMobilePlayer", "player", 366, { "TOPLEFT", "TOPLEFT", 12, -10 })
+    player = Unit("WolkaraMobilePlayer", "player", 366, function()
+        return { "TOPLEFT", "TOPLEFT", (ns.SafeInsetX and ns.SafeInsetX() or 0) + 12, -10 }
+    end)
     target = Unit("WolkaraMobileTarget", "target", 330, { "TOP", "TOP", 0, -96 })
     target:Hide()
 end
