@@ -1,0 +1,21 @@
+# WolkaraForever layer patch 0097 - compile export_system_anchors for host CPU arch
+# Why: export_system_anchors is a macOS host build tool invoked during the Xcode
+# script phase to export the builder Mac's public SSL root certificates. Hardcoding
+# -target arm64-apple-macos14.0 fails with "Bad CPU type in executable" when
+# cross-building the ARM64 iOS IPA on an Intel Mac (for example macos-26-intel CI).
+# Compiling the helper for "$(uname -m)-apple-macos14.0" keeps Apple Silicon
+# identical while allowing Intel Macs to package the exact same system roots.
+# Applies to: tools/build_emulated_guest.sh
+# Upstream source and contributor history remain unchanged.
+--- a/tools/build_emulated_guest.sh
++++ b/tools/build_emulated_guest.sh
+@@ -110,7 +110,8 @@
+         exit 2
+     fi
+     MACSDK=$(xcrun --sdk macosx --show-sdk-path)
+-    xcrun --sdk macosx clang -target arm64-apple-macos14.0 -isysroot "$MACSDK" \
++    HOST_ARCH=$(uname -m)
++    xcrun --sdk macosx clang -target "${HOST_ARCH}-apple-macos14.0" -isysroot "$MACSDK" \
+       -fobjc-arc -Wno-deprecated-declarations -framework Foundation -framework Security \
+       "$ROOT/tools/export_system_anchors.m" -o "$ROOT/build/export_system_anchors"
+     "$ROOT/build/export_system_anchors" "$OUT/CompatibilityRootCertificates.plist"
