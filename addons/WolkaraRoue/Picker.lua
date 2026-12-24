@@ -10,6 +10,7 @@ local CELL_W, CELL_H = 86, 92
 local RAIL_W = 124
 local CATEGORIES = {
     { key = "spells", label = "Spells", filters = { "All", "Class", "General" } },
+    { key = "icons", label = "Icons", filters = { "All", "Spells", "Macros", "Built-in" } },
     { key = "professions", label = "Professions" },
     { key = "mounts", label = "Mounts", filters = { "All", "Usable", "Favorites" } },
     { key = "toys", label = "Toys", filters = { "All", "Favorites" } },
@@ -161,10 +162,59 @@ local function CollectPets()
     return list
 end
 
-local COLLECT = { spells = CollectSpells, professions = CollectProfessions, mounts = CollectMounts, toys = CollectToys,
-    pets = CollectPets, items = CollectItems, macros = CollectMacros, builtin = CollectBuiltin }
+local BUILTIN_ICONS = {
+    { name = "Attack", icon = "Interface\\Icons\\INV_Sword_04" },
+    { name = "Dual Strike", icon = "Interface\\Icons\\Ability_DualWield" },
+    { name = "Charge", icon = "Interface\\Icons\\Ability_Warrior_Charge" },
+    { name = "Shield", icon = "Interface\\Icons\\Ability_Warrior_ShieldWall" },
+    { name = "Interrupt", icon = "Interface\\Icons\\Ability_Kick" },
+    { name = "Target", icon = "Interface\\Icons\\Ability_Hunter_SniperShot" },
+    { name = "Sprint", icon = "Interface\\Icons\\Ability_Rogue_Sprint" },
+    { name = "Stealth", icon = "Interface\\Icons\\Ability_Stealth" },
+    { name = "Fire", icon = "Interface\\Icons\\Spell_Fire_FireBall02" },
+    { name = "Frost", icon = "Interface\\Icons\\Spell_Frost_FrostBolt02" },
+    { name = "Lightning", icon = "Interface\\Icons\\Spell_Nature_Lightning" },
+    { name = "Arcane", icon = "Interface\\Icons\\Spell_Arcane_Blink" },
+    { name = "Shadow", icon = "Interface\\Icons\\Spell_Shadow_ShadowBolt" },
+    { name = "Stop", icon = "Interface\\Icons\\Spell_Shadow_SacrificialShield" },
+    { name = "Heal", icon = "Interface\\Icons\\Spell_Holy_Heal" },
+    { name = "Flash Heal", icon = "Interface\\Icons\\Spell_Holy_FlashHeal" },
+    { name = "Barrier", icon = "Interface\\Icons\\Spell_Holy_PowerWordShield" },
+    { name = "Rejuvenate", icon = "Interface\\Icons\\Spell_Nature_Rejuvenation" },
+    { name = "Focus", icon = "Interface\\Icons\\Ability_EyeOfTheOwl" },
+    { name = "Mount", icon = "Interface\\Icons\\Ability_Mount_RidingHorse" },
+    { name = "Potion", icon = "Interface\\Icons\\INV_Potion_54" },
+    { name = "Food", icon = "Interface\\Icons\\INV_Misc_Food_15" },
+    { name = "Hearth", icon = "Interface\\Icons\\INV_Misc_Rune_01" },
+    { name = "Bag", icon = "Interface\\Icons\\INV_Misc_Bag_08" },
+}
+
+local function CollectIcons()
+    local list, seen = {}, {}
+    local function add(icon, name, group)
+        if not icon then return end
+        local key = tostring(icon)
+        if seen[key] then return end
+        seen[key] = true
+        list[#list + 1] = { kind = "icon", id = icon, name = name or "", icon = icon, group = group }
+    end
+    for _, spell in ipairs(CollectSpells()) do
+        add(spell.icon or ns.SpellIcon(spell.id), spell.name, "spells")
+    end
+    for _, macro in ipairs(CollectMacros()) do
+        add(macro.icon, macro.name, "macros")
+    end
+    for _, preset in ipairs(BUILTIN_ICONS) do
+        add(preset.icon, ns.T(preset.name), "builtin")
+    end
+    return list
+end
+
+local COLLECT = { spells = CollectSpells, icons = CollectIcons, professions = CollectProfessions, mounts = CollectMounts,
+    toys = CollectToys, pets = CollectPets, items = CollectItems, macros = CollectMacros, builtin = CollectBuiltin }
 local EMPTY = {
     spells = "No active spells in your spellbook.",
+    icons = "No spell icons available.",
     professions = "No professions learned yet.",
     mounts = "No mounts collected yet.",
     toys = "No toys collected yet.",
@@ -176,7 +226,7 @@ local EMPTY = {
 
 -- ---------------------------------------------------------------------------------------
 
-local frame, title, pageLabel, emptyLabel, cells, railButtons, chips, presetChips
+local frame, title, previewIcon, pageLabel, emptyLabel, cells, railButtons, chips, presetChips, resetIconBtn
 local target, all, list, page, category, filter = nil, {}, {}, 1, "spells", "All"
 local selectedPreset = 1
 
@@ -189,6 +239,8 @@ local function Filtered()
     local out = {}
     for _, entry in ipairs(all) do
         if (filter == "Class" and entry.group == "class") or (filter == "General" and entry.group == "general")
+            or (filter == "Spells" and entry.group == "spells") or (filter == "Macros" and entry.group == "macros")
+            or (filter == "Built-in" and entry.group == "builtin")
             or (filter == "Usable" and entry.usable) or (filter == "Favorites" and entry.favorite) then
             out[#out + 1] = entry
         end
@@ -196,8 +248,12 @@ local function Filtered()
     return out
 end
 
-local function SameEntry(a, b)
-    return a and b and a.kind == b.kind and a.id == b.id
+local function SameEntry(a, b, currentIcon)
+    if not a then return false end
+    if a.kind == "icon" then
+        return currentIcon ~= nil and tostring(a.icon) == tostring(currentIcon)
+    end
+    return b and a.kind == b.kind and a.id == b.id
 end
 
 local function Pill(parent, width, height)
@@ -233,17 +289,55 @@ local function ShowPresets()
     end
 end
 
+local function CurrentIconFor(button)
+    if not button then return nil end
+    if button.GetCurrentIcon then return button:GetCurrentIcon() end
+    local entry = button.GetEntry and button:GetEntry()
+    return entry and ns.EntryIcon(entry) or nil
+end
+
+local function UpdateHeader()
+    if not title then return end
+    local entry = target and target.GetEntry and target:GetEntry()
+    local customTitle = target and target.GetSlotTitle and target:GetSlotTitle()
+    if category == "icons" then
+        local label = customTitle or (entry and ns.EntryName(entry)) or ns.T("this button")
+        title:SetText(ns.T("Icon for: ") .. label)
+    elseif customTitle then
+        title:SetText(customTitle)
+    elseif entry then
+        title:SetText(ns.T("Replace: ") .. (ns.EntryName(entry) or ""))
+    else
+        title:SetText(ns.T("Choose for this slot"))
+    end
+    if previewIcon then
+        local icon = CurrentIconFor(target)
+        if icon then
+            previewIcon:SetTexture(icon)
+            previewIcon:Show()
+        else
+            previewIcon:SetTexture(ns.QUESTION)
+            previewIcon:Show()
+        end
+    end
+    if resetIconBtn then
+        local hasCustom = (entry and entry.customIcon ~= nil) or (target and target.HasCustomIcon and target:HasCustomIcon())
+        resetIconBtn:SetShown(category == "icons" or hasCustom)
+    end
+end
+
 local function Show()
     list = Filtered()
     local first = (page - 1) * PER_PAGE
-    local current = target and target:GetEntry()
+    local current = target and target.GetEntry and target:GetEntry()
+    local currentIcon = CurrentIconFor(target)
     for i = 1, PER_PAGE do
         local cell, entry = cells[i], list[first + i]
         cell.entry = entry
         if entry then
             cell.icon:SetTexture(entry.icon or ns.EntryIcon(entry) or ns.QUESTION)
             cell.name:SetText(entry.name or "")
-            cell.current:SetShown(SameEntry(entry, current))
+            cell.current:SetShown(SameEntry(entry, current, currentIcon))
             cell.star:SetShown(entry.favorite and true or false)
             cell:Show()
         else
@@ -261,7 +355,7 @@ local function Show()
     end
     local info = Category(category)
     for i, chip in ipairs(chips) do
-        local name = info.filters and info.filters[i]
+        local name = info and info.filters and info.filters[i]
         if name then
             chip.filter = name
             chip.text:SetText(ns.T(name))
@@ -272,6 +366,7 @@ local function Show()
             chip:Hide()
         end
     end
+    UpdateHeader()
     ShowPresets()
 end
 
@@ -322,6 +417,15 @@ local function Build()
     frame:Hide()
     ns.Box(frame, "BACKGROUND", 0.06, 0.06, 0.08, 0.95)
 
+    local previewHolder = CreateFrame("Frame", nil, frame)
+    previewHolder:SetSize(30, 30)
+    previewHolder:SetPoint("TOPLEFT", 20, -10)
+    ns.Disc(previewHolder, "BACKGROUND", 0.79, 0.64, 0.36, 0.95, 2)
+    previewIcon = previewHolder:CreateTexture(nil, "ARTWORK")
+    previewIcon:SetAllPoints()
+    previewIcon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    ns.Circle(previewHolder, previewIcon)
+
     title = ns.Label(frame, "GameFontNormalLarge", ns.T("Choose for this slot"))
     title:SetPoint("TOP", 0, -16)
     local divider = frame:CreateTexture(nil, "ARTWORK")
@@ -366,14 +470,14 @@ local function Build()
     railButtons = {}
     for i, info in ipairs(CATEGORIES) do
         local button = CreateFrame("Button", nil, rail)
-        button:SetSize(RAIL_W, 36)
-        button:SetPoint("TOPLEFT", 0, -6 - (i - 1) * 38)
+        button:SetSize(RAIL_W, 34)
+        button:SetPoint("TOPLEFT", 0, -4 - (i - 1) * 36)
         button.key = info.key
         button.text = ns.Label(button, "GameFontHighlight", ns.T(info.label))
         button.text:SetPoint("LEFT", 14, 0)
         button.bar = button:CreateTexture(nil, "ARTWORK")
         button.bar:SetColorTexture(1, 0.82, 0.29, 1)
-        button.bar:SetSize(3, 28)
+        button.bar:SetSize(3, 26)
         button.bar:SetPoint("LEFT")
         button.glow = button:CreateTexture(nil, "BACKGROUND")
         button.glow:SetAllPoints()
@@ -387,7 +491,7 @@ local function Build()
 
     local gridLeft = 20 + RAIL_W + 14
     chips = {}
-    for i = 1, 3 do
+    for i = 1, 4 do
         local chip = Pill(frame, 60, 24)
         if i == 1 then chip:SetPoint("TOPLEFT", gridLeft, -98) else chip:SetPoint("LEFT", chips[i - 1], "RIGHT", 6, 0) end
         chip:SetScript("OnClick", function(self) filter = self.filter; page = 1; Show() end)
@@ -427,9 +531,21 @@ local function Build()
             if not self.entry or not target then return end
             if InCombatLockdown() then ns.Print(ns.T("slots can only be filled out of combat.")); return end
             local entry = self.entry
+            if entry.kind == "icon" then
+                if ns.SetEntryCustomIcon and ns.SetEntryCustomIcon(target, entry.icon) then
+                    Show()
+                else
+                    ns.Print(ns.T("Bind a spell first, then pick a custom icon for it."))
+                end
+                return
+            end
+            if not target.SetEntry then
+                ns.Print(ns.T("Use the Icons tab to change this button's icon."))
+                return
+            end
             ns.AssignEntry(target, { kind = entry.kind, id = entry.id, name = entry.kind == "macrotext" and entry.name or nil,
                 icon = entry.kind == "macrotext" and entry.icon or nil })
-            if ns.editMode then Picker:Open(target) else Picker:Close() end
+            if ns.editMode or ns.clusterEditing then Picker:Open(target) else Picker:Close() end
         end)
         cells[i] = cell
     end
@@ -458,25 +574,37 @@ local function Build()
     end)
     editAll:SetPoint("TOPRIGHT", -14, -10)
     frame.editAll = editAll
-    local close = Button(frame, ns.T("Close"), 160, 36, function()
+    local close = Button(frame, ns.T("Close"), 130, 36, function()
         if ns.editMode and ns.ExitEditMode then ns.ExitEditMode() else Picker:Close() end
     end)
     frame.closeButton = close
     close:SetPoint("BOTTOMRIGHT", -20, 14)
-    local clear = Button(frame, ns.T("Clear slot"), 130, 36, function()
-        if target and not InCombatLockdown() then ns.AssignEntry(target, nil) end
-        if ns.editMode and target then Picker:Open(target) else Picker:Close() end
+    local clear = Button(frame, ns.T("Clear slot"), 118, 36, function()
+        if target and target.SetEntry and not InCombatLockdown() then ns.AssignEntry(target, nil) end
+        if (ns.editMode or ns.clusterEditing) and target then Picker:Open(target) else Picker:Close() end
     end)
     clear:SetPoint("RIGHT", close, "LEFT", -8, 0)
+    resetIconBtn = SmallButton(frame, ns.T("Default icon"), 118, 36, function()
+        if target and not InCombatLockdown() and ns.SetEntryCustomIcon then
+            ns.SetEntryCustomIcon(target, nil)
+            Show()
+        end
+    end)
+    resetIconBtn:SetPoint("RIGHT", clear, "LEFT", -8, 0)
+    resetIconBtn:Hide()
 end
 
 function Picker:Init() Build() end
 
-function Picker:Open(button)
+function Picker:Open(button, initialCategory)
     if InCombatLockdown() or not frame then return end
     target = button
-    title:SetText(button:GetEntry() and (ns.T("Replace: ") .. (ns.EntryName(button:GetEntry()) or "")) or ns.T("Choose for this slot"))
-    if frame.editAll then frame.editAll:SetShown(not ns.editMode) end
+    if initialCategory and COLLECT[initialCategory] then
+        category = initialCategory
+        filter = "All"
+        page = 1
+    end
+    if frame.editAll then frame.editAll:SetShown(not ns.editMode and not ns.clusterEditing) end
     if frame.closeButton then
         frame.closeButton.text:SetText(ns.editMode and ns.T("Save & Close") or ns.T("Close"))
         if ns.SkinPrimary then ns.SkinPrimary(frame.closeButton, ns.editMode) end
@@ -484,6 +612,10 @@ function Picker:Open(button)
     if ns.db and ns.db.presetActive then selectedPreset = ns.db.presetActive end
     frame:Show()
     Recollect()
+end
+
+function Picker:OpenIcons(button)
+    self:Open(button, "icons")
 end
 
 function Picker:IsOpen() return frame ~= nil and frame:IsShown() end

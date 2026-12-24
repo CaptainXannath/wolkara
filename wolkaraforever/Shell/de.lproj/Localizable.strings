@@ -486,6 +486,12 @@
 "touch.zone.editing" = "Wird bearbeitet";
 "touch.zone.choose" = "Taste dieser Zone";
 "touch.zone.remove" = "Taste entfernen";
+"touch.zone.size" = "Tastengröße";
+"touch.zone.size.small" = "Klein";
+"touch.zone.size.normal" = "Mittel";
+"touch.zone.size.large" = "Groß";
+"touch.zone.label" = "Beschriftung";
+"touch.zone.label.default" = "Standard";
 "touch.gamepad.addZone" = "+ Taste";
 "touch.settings.iphoneAction" = "iPhone-Aktion-Vorlage";
 "touch.settings.reset" = "Auf Standard zurücksetzen";

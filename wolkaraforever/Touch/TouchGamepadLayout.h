@@ -46,6 +46,8 @@ typedef NS_ENUM(NSInteger, AKGamepadLayoutMode) {
 @property(nonatomic, copy, readonly) NSArray<NSDictionary<NSString *, id> *> *abilityZones;
 - (BOOL)addAbilityZoneForElement:(NSString *)element atX:(CGFloat)x y:(CGFloat)y;
 - (BOOL)setAbilityZoneElement:(NSString *)element atIndex:(NSUInteger)index;
+- (BOOL)setAbilityZoneScale:(CGFloat)scale atIndex:(NSUInteger)index;
+- (BOOL)setAbilityZoneLabel:(NSString *)label atIndex:(NSUInteger)index;
 - (BOOL)moveAbilityZoneAtIndex:(NSUInteger)index toX:(CGFloat)x y:(CGFloat)y;
 - (void)removeAbilityZoneAtIndex:(NSUInteger)index;
 - (void)clearAbilityZones;

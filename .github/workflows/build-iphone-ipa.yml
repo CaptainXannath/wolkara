@@ -79,7 +79,7 @@ jobs:
           wolkaraforever/tools/verify_ipa.sh \
             build/ipa/wolkaraforever-unsigned.ipa \
             build/ipa/wolkaraforever-unsigned.verification.txt
-          unzip -l build/ipa/wolkaraforever-unsigned.ipa | grep -q "WolkaraRoue-1.0.5.zip"
+          unzip -l build/ipa/wolkaraforever-unsigned.ipa | grep -q "WolkaraRoue-1.0.6.zip"
           shasum -a 256 build/ipa/wolkaraforever-unsigned.ipa > build/ipa/wolkaraforever-unsigned.ipa.sha256
           {
             echo "## Verified Unsigned External-JIT IPA"
@@ -93,7 +93,7 @@ jobs:
             echo "2. Sideload \`wolkaraforever-unsigned.ipa\` with SideStore, LiveContainer, or AltStore, and enable JIT (e.g. StikDebug) at launch."
             echo "3. Open **Launcher Manager -> Interface Mode** and pick **iOS** (or **Automatic**)."
             echo "4. Open **Launcher Manager -> Interface Setup -> Create** and pick **iPhone Action**."
-            echo "5. Open **Add-on Manager** and install the bundled **WolkaraRoue 1.0.5** add-on (auto-selects iPhone Action on 19.5:9 screens)."
+            echo "5. Open **Add-on Manager** and install the bundled **WolkaraRoue 1.0.6** add-on (auto-selects iPhone Action on 19.5:9 screens)."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload build logs on failure
@@ -116,7 +116,7 @@ jobs:
             build/ipa/wolkaraforever-unsigned.ipa
             build/ipa/wolkaraforever-unsigned.ipa.sha256
             build/ipa/wolkaraforever-unsigned.verification.txt
-            wolkaraforever/Addons/WolkaraRoue-1.0.5.zip
+            wolkaraforever/Addons/WolkaraRoue-1.0.6.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -133,7 +133,7 @@ jobs:
             build/ipa/wolkaraforever-unsigned.ipa
             build/ipa/wolkaraforever-unsigned.ipa.sha256
             build/ipa/wolkaraforever-unsigned.verification.txt
-            wolkaraforever/Addons/WolkaraRoue-1.0.5.zip
+            wolkaraforever/Addons/WolkaraRoue-1.0.6.zip
           if-no-files-found: error
           retention-days: 30
           overwrite: true

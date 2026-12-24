@@ -646,9 +646,13 @@ static const CGFloat AKFloatRightMinX = 0.64, AKFloatRightMinY = 0.25, AKFloatRi
             [_zoneButtons addObject:zone];
         }
         zone.element = zones[index][@"element"];
-        [zone setTitle:[self titleForElement:zone.element] forState:UIControlStateNormal];
+        NSString *customLabel = [zones[index][@"label"] isKindOfClass:NSString.class] ? zones[index][@"label"] : nil;
+        NSString *displayTitle = customLabel.length ? customLabel : [self titleForElement:zone.element];
+        zone.titleLabel.adjustsFontSizeToFitWidth = YES;
+        zone.titleLabel.minimumScaleFactor = 0.62;
+        [zone setTitle:displayTitle forState:UIControlStateNormal];
         zone.accessibilityIdentifier = [@"wolkaraforever.abilityZone." stringByAppendingFormat:@"%lu",(unsigned long)(index+1)];
-        zone.accessibilityLabel = AKHostLocalizedFormat(@"touch.zone.button", [self titleForElement:zone.element]);
+        zone.accessibilityLabel = AKHostLocalizedFormat(@"touch.zone.button", displayTitle);
         zone.accessibilityHint = AKHostLocalized(@"touch.zone.hint");
         zone.accessibilityValue = self.editing ? AKHostLocalized(@"touch.zone.editing") : nil;
         [self updateZoneMenuForZone:zone atIndex:index];
@@ -667,11 +671,14 @@ static const CGFloat AKFloatRightMinX = 0.64, AKFloatRightMinY = 0.25, AKFloatRi
     return elements.firstObject;
 }
 - (void)updateZoneMenuForZone:(AKGamepadButton *)zone atIndex:(NSUInteger)index {
-    // Editing a zone changes which button it sends. It is a menu on the zone itself, opened by
-    // a tap while the editor is open; outside the editor the same tap presses the button.
+    // Editing a zone changes which button it sends, its size, or its label. It is a menu on the
+    // zone itself, opened by a tap while the editor is open; outside the editor the same tap presses it.
     if (!self.editing) { zone.menu = nil; zone.showsMenuAsPrimaryAction = NO; return; }
     __weak AKGamepadOverlay *weakSelf = self;
-    NSMutableArray<UIAction *> *actions = [NSMutableArray new];
+    NSDictionary<NSString *, id> *stored = index < _preferences.abilityZones.count ? _preferences.abilityZones[index] : @{};
+    CGFloat currentScale = [stored[@"scale"] isKindOfClass:NSNumber.class] ? [stored[@"scale"] doubleValue] : 1.0;
+    NSString *currentLabel = [stored[@"label"] isKindOfClass:NSString.class] ? stored[@"label"] : @"";
+    NSMutableArray<UIMenuElement *> *actions = [NSMutableArray new];
     for (NSString *element in AKLayoutZoneElements()) {
         NSString *title = [self titleForElement:element];
         UIAction *action = [UIAction actionWithTitle:title image:nil identifier:nil
@@ -685,6 +692,60 @@ static const CGFloat AKFloatRightMinX = 0.64, AKFloatRightMinY = 0.25, AKFloatRi
         action.state = [element isEqualToString:zone.element] ? UIMenuElementStateOn : UIMenuElementStateOff;
         [actions addObject:action];
     }
+    NSArray<NSArray *> *sizes = @[
+        @[AKHostLocalized(@"touch.zone.size.small"), @0.80],
+        @[AKHostLocalized(@"touch.zone.size.normal"), @1.00],
+        @[AKHostLocalized(@"touch.zone.size.large"), @1.28],
+    ];
+    NSMutableArray<UIAction *> *sizeActions = [NSMutableArray new];
+    for (NSArray *pair in sizes) {
+        CGFloat factor = [pair[1] doubleValue];
+        UIAction *sizeAction = [UIAction actionWithTitle:pair[0] image:nil identifier:nil
+                                                 handler:^(__unused UIAction *chosen) {
+            AKGamepadOverlay *overlay = weakSelf;
+            if (!overlay) return;
+            [overlay->_preferences setAbilityZoneScale:factor atIndex:index];
+            [overlay->_preferences save];
+            [overlay syncAbilityZones];
+        }];
+        sizeAction.state = fabs(currentScale - factor) < 0.08 ? UIMenuElementStateOn : UIMenuElementStateOff;
+        [sizeActions addObject:sizeAction];
+    }
+    [actions addObject:[UIMenu menuWithTitle:AKHostLocalized(@"touch.zone.size")
+                                       image:[UIImage systemImageNamed:@"arrow.up.left.and.arrow.down.right"]
+                                  identifier:nil
+                                     options:0
+                                    children:sizeActions]];
+    NSMutableArray<UIAction *> *labelActions = [NSMutableArray new];
+    UIAction *defaultLabelAction = [UIAction actionWithTitle:AKHostLocalized(@"touch.zone.label.default")
+                                                       image:nil
+                                                  identifier:nil
+                                                     handler:^(__unused UIAction *chosen) {
+        AKGamepadOverlay *overlay = weakSelf;
+        if (!overlay) return;
+        [overlay->_preferences setAbilityZoneLabel:nil atIndex:index];
+        [overlay->_preferences save];
+        [overlay syncAbilityZones];
+    }];
+    defaultLabelAction.state = currentLabel.length == 0 ? UIMenuElementStateOn : UIMenuElementStateOff;
+    [labelActions addObject:defaultLabelAction];
+    for (NSString *preset in @[@"Jump", @"Target", @"Interact", @"Kick", @"Mount", @"Stun", @"Heal"]) {
+        UIAction *labelAction = [UIAction actionWithTitle:preset image:nil identifier:nil
+                                                  handler:^(__unused UIAction *chosen) {
+            AKGamepadOverlay *overlay = weakSelf;
+            if (!overlay) return;
+            [overlay->_preferences setAbilityZoneLabel:preset atIndex:index];
+            [overlay->_preferences save];
+            [overlay syncAbilityZones];
+        }];
+        labelAction.state = [currentLabel isEqualToString:preset] ? UIMenuElementStateOn : UIMenuElementStateOff;
+        [labelActions addObject:labelAction];
+    }
+    [actions addObject:[UIMenu menuWithTitle:AKHostLocalized(@"touch.zone.label")
+                                       image:[UIImage systemImageNamed:@"tag"]
+                                  identifier:nil
+                                     options:0
+                                    children:labelActions]];
     UIAction *removeAction = [UIAction actionWithTitle:AKHostLocalized(@"touch.zone.remove")
                                                  image:[UIImage systemImageNamed:@"trash"]
                                             identifier:nil
@@ -1003,11 +1064,13 @@ static const CGFloat AKJumpReachOuter = 146, AKJumpReachInner = 50, AKJumpReachA
         [self place:@"RT" frame:CGRectMake(right-w,top,w,h) baseSize:CGSizeMake(56,44) safe:safe];
         [self place:@"RB" frame:CGRectMake(right-w*2-8,top,w,h) baseSize:CGSizeMake(56,44) safe:safe];
     }
-    // Ability zones: a circle at the centre the layout saved, kept inside the safe area so a
-    // zone dragged to the edge can still be reached and dragged back.
-    CGFloat zoneSide = MAX(44,52*_preferences.frontScale);
+    // Ability zones: a circle at the centre the layout saved, scaled by its optional per-button
+    // factor and kept inside the safe area so a dragged zone stays reachable.
+    CGFloat baseZoneSide = 52 * _preferences.frontScale;
     NSArray<NSDictionary<NSString *, id> *> *zones = _preferences.abilityZones;
     for (NSUInteger index = 0; index < _zoneButtons.count && index < zones.count; index++) {
+        CGFloat scale = [zones[index][@"scale"] isKindOfClass:NSNumber.class] ? [zones[index][@"scale"] doubleValue] : 1.0;
+        CGFloat zoneSide = MAX(40, baseZoneSide * MAX(0.75, MIN(1.45, scale)));
         CGFloat fx = [zones[index][@"x"] doubleValue], fy = [zones[index][@"y"] doubleValue];
         CGPoint centre = CGPointMake(CGRectGetMinX(safe) + fx * safe.size.width,
                                      CGRectGetMinY(safe) + fy * safe.size.height);

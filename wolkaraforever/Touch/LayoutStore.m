@@ -56,7 +56,7 @@ static NSDictionary<NSString *, NSDictionary<NSString *, id> *> *Templates(void)
                     @{@"x":@0.28, @"y":@0.86, @"w":@0.37, @"h":@0.14},
                 ],
                 @"abilityZones":@[
-                    @{@"element":GCInputButtonA, @"x":@0.60, @"y":@0.82},
+                    @{@"element":GCInputButtonA, @"x":@0.60, @"y":@0.82, @"label":@"Jump"},
                 ],
             },
         };
@@ -241,15 +241,27 @@ static NSArray<NSDictionary<NSString *, id> *> *AKLayoutValidZones(id stored) {
     if (![stored isKindOfClass:NSArray.class]) return zones;
     for (id entry in (NSArray *)stored) {
         if (![entry isKindOfClass:NSDictionary.class]) continue;
-        id element = ((NSDictionary *)entry)[@"element"];
-        id x = ((NSDictionary *)entry)[@"x"], y = ((NSDictionary *)entry)[@"y"];
+        NSDictionary *dict = (NSDictionary *)entry;
+        id element = dict[@"element"];
+        id x = dict[@"x"], y = dict[@"y"];
         if (![element isKindOfClass:NSString.class] || ![AKLayoutZoneElements() containsObject:element]) continue;
         if (![x isKindOfClass:NSNumber.class] || ![y isKindOfClass:NSNumber.class]) continue;
         CGFloat fx = [x doubleValue], fy = [y doubleValue];
         if (!isfinite(fx) || !isfinite(fy)) continue;
         if (zones.count >= AKLayoutMaximumZones) break;
-        [zones addObject:@{@"element": element,
-                           @"x": @(MAX(0, MIN(1, fx))), @"y": @(MAX(0, MIN(1, fy)))}];
+        NSMutableDictionary *clean = [@{@"element": element,
+                                        @"x": @(MAX(0, MIN(1, fx))), @"y": @(MAX(0, MIN(1, fy)))} mutableCopy];
+        id scale = dict[@"scale"];
+        if ([scale isKindOfClass:NSNumber.class]) {
+            CGFloat fs = [scale doubleValue];
+            if (isfinite(fs) && fabs(fs - 1.0) > 0.01) clean[@"scale"] = @(MAX(0.75, MIN(1.45, fs)));
+        }
+        id label = dict[@"label"];
+        if ([label isKindOfClass:NSString.class]) {
+            NSString *trimmed = [(NSString *)label stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+            if (trimmed.length) clean[@"label"] = trimmed.length > 10 ? [trimmed substringToIndex:10] : trimmed;
+        }
+        [zones addObject:[clean copy]];
     }
     return zones;
 }

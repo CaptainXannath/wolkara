@@ -193,7 +193,13 @@ function ns.ClearPositions(db)
     if type(db.hud) == "table" then db.hud.player = nil; db.hud.target = nil end
     if type(db.chat) == "table" then db.chat.pos = nil end
     if type(db.quests) == "table" then db.quests.pos = nil end
-    if type(db.cluster) == "table" then db.cluster.positions = {}; db.cluster.scales = {} end
+    if type(db.cluster) == "table" then
+        db.cluster.positions = {}
+        db.cluster.scales = {}
+        db.cluster.utilPositions = {}
+        db.cluster.anchorX = 0
+        db.cluster.anchorY = 0
+    end
 end
 
 -- 0.6 : les sorts de la roue dorée 1 passent dans la roue qui tourne à gauche, aux places libres

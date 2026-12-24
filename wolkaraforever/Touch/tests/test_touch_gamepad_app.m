@@ -685,6 +685,8 @@ static void TestLayoutSchema(void) {
         assert([full addAbilityZoneForElement:GCInputRightShoulder atX:0.2 y:0.2]);
     assert(![full addAbilityZoneForElement:GCInputButtonX atX:0.5 y:0.5]);
     assert([full setAbilityZoneElement:GCInputButtonX atIndex:0]);
+    assert([full setAbilityZoneScale:1.28 atIndex:0]);
+    assert([full setAbilityZoneLabel:@"Jump" atIndex:0]);
     assert(![full setAbilityZoneElement:@"dpad.left" atIndex:0]);
     assert(![full setAbilityZoneElement:GCInputButtonX atIndex:99]);
     assert([full moveAbilityZoneAtIndex:0 toX:0.1 y:0.9]);
@@ -693,6 +695,8 @@ static void TestLayoutSchema(void) {
     assert(zones.abilityZones.count == 6);
     assert([zones.abilityZones[0][@"element"] isEqual:GCInputButtonX]);
     assert(fabs([zones.abilityZones[0][@"x"] doubleValue]-0.1) < 0.001);
+    assert(fabs([zones.abilityZones[0][@"scale"] doubleValue]-1.28) < 0.001);
+    assert([zones.abilityZones[0][@"label"] isEqual:@"Jump"]);
     [zones removeAbilityZoneAtIndex:0];
     assert(zones.abilityZones.count == 5);
     // A hand-edited arrangement cannot smuggle in a zone that is not a button.

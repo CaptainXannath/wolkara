@@ -104,7 +104,33 @@ InCombatLockdown = function() return inCombat end
 SlashCmdList = { WOLKARAMOBILE = function() end }
 DEFAULT_CHAT_FRAME = { AddMessage = function() end }
 
+function ns.SpellIcon(id) return "spell-icon-" .. tostring(id) end
+function ns.SpellName(id) return "Spell " .. tostring(id) end
+function ns.ItemIcon(id) return "item-icon-" .. tostring(id) end
+function ns.ItemName(id) return "Item " .. tostring(id) end
+function ns.ItemCount() return 1 end
+function ns.SpellCooldown() return 0, 0, 1, false end
+function ns.ItemCooldown() return 0, 0, 1 end
+function ns.SpellUsable() return true, false end
+function ns.SpellInRange() return true end
+GetTime = function() return 0 end
+GetCursorInfo = function() return nil end
+GetMacroInfo = function(idx)
+    if idx == 1 or idx == "MyMacro" then return "MyMacro", "macro-icon-1" end
+end
+local mockBar = {
+    [1] = { "spell", 501 },
+    [2] = { "spell", 502 },
+    [3] = { "item", 601 },
+    [4] = { "macro", 1 },
+}
+GetActionInfo = function(slot)
+    local row = mockBar[slot]
+    if row then return row[1], row[2] end
+end
+
 assert(loadfile(directory .. "/Language.lua"))("WolkaraRoue", ns)
+assert(loadfile(directory .. "/Actions.lua"))("WolkaraRoue", ns)
 assert(loadfile(directory .. "/ActionCluster.lua"))("WolkaraRoue", ns)
 
 -- 1. Aspect-ratio layout detection & safe insets.
@@ -113,6 +139,11 @@ uiWidth, uiHeight = 956, 440 -- iPhone 17 Pro Max landscape (2.17:1)
 assert(ns.LayoutMode() == "phone", "iPhone 17 Pro Max viewport should auto-select phone layout")
 assert(ns.PhoneLayout() == true and ns.DuoLayout() == false and ns.CompactLayout() == true)
 assert(ns.SafeInsetX() > 40 and ns.SafeInsetBottom() > 15, "phone layout must reserve Dynamic Island and Home Indicator margins")
+
+-- Existing Duo save on a 19.5:9 screen still upgrades cleanly to phone when layout is unset.
+ns.db = { fan = { seeded = true } }
+uiWidth, uiHeight = 956, 440
+assert(ns.LayoutMode() == "phone", "19.5:9 screen with unset layout should choose phone layout")
 
 ns.db = {}
 uiWidth, uiHeight = 951, 669 -- iPhone Duo (1.42:1)
@@ -131,23 +162,58 @@ assert(ns.NextLayoutMode() == "duo")
 assert(ns.NextLayoutMode() == "standard")
 assert(ns.NextLayoutMode() == "phone")
 
--- 2. ActionCluster defaults, clamping, and Init.
+-- 2. Custom spell icon override in Actions.lua (ns.EntryIcon + ns.SetEntryCustomIcon).
+local sampleEntry = { kind = "spell", id = 42 }
+assert(ns.EntryIcon(sampleEntry) == "spell-icon-42", "default spell icon should resolve via SpellIcon")
+sampleEntry.customIcon = "Interface\\Icons\\Spell_Fire_FireBall02"
+assert(ns.EntryIcon(sampleEntry) == "Interface\\Icons\\Spell_Fire_FireBall02", "customIcon must override default icon")
+sampleEntry.customIcon = nil
+assert(ns.EntryIcon(sampleEntry) == "spell-icon-42", "clearing customIcon must restore default spell icon")
+
+-- 3. ActionCluster defaults, clamping, and Init.
 uiWidth, uiHeight = 1100, 506 -- scaled iPhone 17 Pro Max UI coordinates
 ns.db = { layout = "phone" }
 ns.ActionCluster:Init()
 local c = ns.ActionCluster.Settings()
 assert(c.enabled == true and c.count == 5 and c.primarySize == 76 and c.skillSize == 56 and c.spread == 100 and c.alpha == 100)
+assert(c.arcAngle == 0 and c.arcSweep == 100 and c.anchorX == 0 and c.anchorY == 0 and c.gridSnap == true)
 assert(ns.ActionCluster:Enabled() == true, "ActionCluster should be active in phone layout")
 
+-- SyncFromActionBars pulls real spells, items, and macros from WoW's action bar.
+local synced = ns.ActionCluster.SyncFromActionBars(false, 1)
+assert(synced == 4, "SyncFromActionBars should populate all 4 mocked action slots")
+assert(c.pages[1][1].kind == "spell" and c.pages[1][1].id == 501)
+assert(c.pages[1][3].kind == "item" and c.pages[1][3].id == 601)
+assert(c.pages[1][4].kind == "macro" and c.pages[1][4].id == "MyMacro")
+
+-- Per-button custom spell icon override, Swap, Clear, Utility icon, and Set switching.
+assert(ns.ActionCluster.SetSlotIcon(1, "Interface\\Icons\\Ability_Warrior_Charge", 1) == true)
+assert(ns.EntryIcon(c.pages[1][1]) == "Interface\\Icons\\Ability_Warrior_Charge", "slot 1 should display custom icon")
+assert(ns.ActionCluster.SwapSlots(1, 2, 1) == true)
+assert(c.pages[1][1].id == 502 and c.pages[1][2].id == 501 and c.pages[1][2].customIcon == "Interface\\Icons\\Ability_Warrior_Charge", "SwapSlots must preserve spell and custom icon")
+assert(ns.ActionCluster.SetSlotIcon(2, nil, 1) == true)
+assert(ns.EntryIcon(c.pages[1][2]) == "spell-icon-501", "clearing slot icon restores default spell icon")
+assert(ns.ActionCluster.ClearSlot(4, 1) == true and c.pages[1][4] == nil, "ClearSlot must empty slot without deleting button")
+assert(ns.ActionCluster.SetUtilityIcon("target", "Interface\\Icons\\Spell_Arcane_Blink") == true)
+assert(c.utilIcons.target == "Interface\\Icons\\Spell_Arcane_Blink")
+assert(ns.ActionCluster.SwitchSet(2) == 2 and c.set == 2)
+assert(ns.ActionCluster.SwitchSet(1) == 1 and c.set == 1)
+
 -- Hand-edited out-of-range settings are clamped cleanly.
-c.count, c.primarySize, c.skillSize, c.spread, c.alpha, c.set = 999, 10, 500, 10, 5, 9
+c.count, c.primarySize, c.skillSize, c.spread, c.arcAngle, c.arcSweep, c.alpha, c.set = 999, 10, 500, 10, 99, 5, 5, 9
 c = ns.ActionCluster.Settings()
-assert(c.count == 16 and c.primarySize == 56 and c.skillSize == 84 and c.spread == 70 and c.alpha == 30 and c.set == 3)
+assert(c.count == 16 and c.primarySize == 56 and c.skillSize == 84 and c.spread == 70 and c.arcAngle == 35 and c.arcSweep == 65 and c.alpha == 30 and c.set == 3)
+
+-- Live arc geometry adjustment helper.
+assert(ns.ActionCluster.ResetLayout() == true)
+assert(ns.ActionCluster.AdjustArc("spread", 10) == true and c.spread == 110)
+assert(ns.ActionCluster.AdjustArc("arcAngle", -15) == true and c.arcAngle == -15)
+assert(ns.ActionCluster.AdjustArc("arcSweep", 15) == true and c.arcSweep == 115)
 
 -- Reset back to defaults and test Add / Remove / Drag / Resize / Snap.
 assert(ns.ActionCluster.ResetLayout() == true)
 c = ns.ActionCluster.Settings()
-assert(c.count == 5 and c.primarySize == 76 and c.skillSize == 56)
+assert(c.count == 5 and c.primarySize == 76 and c.skillSize == 56 and c.arcAngle == 0 and c.arcSweep == 100)
 
 -- Populate spells across sets 1 and 2, plus custom position and scale on slots 2, 3, 4.
 c.pages[1][1] = { kind = "spell", id = 101 }
@@ -190,6 +256,7 @@ inCombat = true
 assert(ns.ActionCluster.AddButton() == nil, "AddButton must refuse in combat")
 assert(ns.ActionCluster.RemoveButton(1) == false, "RemoveButton must refuse in combat")
 assert(ns.ActionCluster.SnapToArc() == false, "SnapToArc must refuse in combat")
+assert(ns.ActionCluster.SyncFromActionBars(true, 1) == 0, "SyncFromActionBars must refuse in combat")
 inCombat = false
 
 -- Disabled outside phone layout.
@@ -198,8 +265,8 @@ assert(ns.ActionCluster:Enabled() == false, "ActionCluster must stay off in duo 
 ns.db.layout = "phone"
 assert(ns.ActionCluster:Enabled() == true)
 
--- 3. Geometry check: for every button count 1..16 on iPhone 17 Pro Max, no two buttons overlap
---    and all buttons stay inside the horizontal and bottom safe insets.
+-- 4. Geometry check: for every button count 1..16 on iPhone 17 Pro Max, no two buttons overlap
+--    and all buttons stay inside the horizontal and bottom safe insets; anchor & angle shifts move buttons predictably.
 local insetX, insetY = ns.SafeInsetX(), ns.SafeInsetBottom()
 for total = 1, 16 do
     local pts = {}
@@ -221,4 +288,10 @@ for total = 1, 16 do
     end
 end
 
-print("mobile add-on iPhone Action Cluster: layout auto-detection, safe insets, add/remove slot compaction across sets, resize/snap/combat guards, and non-overlapping 1..16 arc geometry: PASS")
+local baseX, baseY = ns.ActionCluster.DefaultPoint(2, 5, uiWidth, uiHeight, 76, 56, 100, insetX, insetY, 0, 100, 0, 0)
+local shiftedX, shiftedY = ns.ActionCluster.DefaultPoint(2, 5, uiWidth, uiHeight, 76, 56, 100, insetX, insetY, 0, 100, -40, 24)
+assert(shiftedX == baseX - 40 and shiftedY == baseY + 24, "anchorX/anchorY must shift arc coordinates cleanly")
+local tiltedX, tiltedY = ns.ActionCluster.DefaultPoint(2, 5, uiWidth, uiHeight, 76, 56, 100, insetX, insetY, -15, 100, 0, 0)
+assert(tiltedX ~= baseX or tiltedY ~= baseY, "arcAngle must rotate arc slots around the primary button")
+
+print("mobile add-on iPhone Action Cluster: layout auto-detection, custom spell icons, action-bar sync, swap/clear, live arc geometry, and non-overlapping 1..16 layout: PASS")

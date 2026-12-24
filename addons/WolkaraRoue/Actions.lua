@@ -23,6 +23,7 @@ ns.BUILTIN = {
 
 function ns.EntryIcon(entry)
     if not entry then return nil end
+    if entry.customIcon then return entry.customIcon end
     if entry.kind == "spell" then return ns.SpellIcon(entry.id) end
     if entry.kind == "item" then return ns.ItemIcon(entry.id) end
     if entry.kind == "macro" then
@@ -221,6 +222,23 @@ function ns.AssignEntry(button, entry)
     if button.OnAssigned then button:OnAssigned() end
 end
 
+-- Assign or clear a per-button custom spell icon without changing what the button casts.
+function ns.SetEntryCustomIcon(button, icon)
+    if not button then return false end
+    if button.SetCustomIcon then
+        button:SetCustomIcon(icon)
+        if ns.MarkChanged then ns.MarkChanged("icon.custom") end
+        return true
+    end
+    local entry = button.GetEntry and button:GetEntry()
+    if type(entry) ~= "table" then return false end
+    entry.customIcon = icon or nil
+    if ns.MarkChanged then ns.MarkChanged("icon.custom") end
+    ns.RefreshButton(button)
+    if button.OnAssigned then button:OnAssigned() end
+    return true
+end
+
 function ns.AssignFromCursor(button)
     if InCombatLockdown() then
         ns.Print(ns.T("slots can only be filled out of combat."))
@@ -297,6 +315,8 @@ function ns.CreateActionButton(name, parent, size, getEntry, setEntry)
         if InCombatLockdown() or down or not self.suppressed then return end
         if GetCursorInfo() then
             ns.AssignFromCursor(self)
+        elseif self.OnEditTap and ns.clusterEditing then
+            self:OnEditTap()
         elseif ns.Picker then
             ns.Picker:Open(self)
         end

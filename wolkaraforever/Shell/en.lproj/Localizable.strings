@@ -488,6 +488,12 @@
 "touch.zone.editing" = "Editing";
 "touch.zone.choose" = "Button this zone sends";
 "touch.zone.remove" = "Remove button";
+"touch.zone.size" = "Button size";
+"touch.zone.size.small" = "Small";
+"touch.zone.size.normal" = "Medium";
+"touch.zone.size.large" = "Large";
+"touch.zone.label" = "Button label";
+"touch.zone.label.default" = "Default";
 "touch.gamepad.addZone" = "+ Add button";
 "touch.settings.iphoneAction" = "iPhone Action preset";
 "touch.settings.reset" = "Reset to defaults";

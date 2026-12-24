@@ -1,13 +1,13 @@
 {
-  "archive": "WolkaraRoue-1.0.5.zip",
+  "archive": "WolkaraRoue-1.0.6.zip",
   "files": {
     "WolkaraRoue/ActionCluster.lua": {
-      "sha256": "55828015a5c10d55619cf9d99ce737cbd0e788405be7ae958756a8d8e677ff22",
-      "size": 35084
+      "sha256": "698dba24fd1ecab2d608a148edac72cefb900e4da444561984a48cdd6d32d0f0",
+      "size": 54757
     },
     "WolkaraRoue/Actions.lua": {
-      "sha256": "8962288787f31a36607db92029f29da6ee3786331b42ca064a60bb6dbdd010cb",
-      "size": 13926
+      "sha256": "ff5e0e88b89944c1c7c1bccc93ee58590fade9c12efe1bca25ac09f88c8db466",
+      "size": 14713
     },
     "WolkaraRoue/Bags.lua": {
       "sha256": "581dffb7c3fa1e72fbfdd7102001f17c9079dafaa724d90f99311134ce710dbc",
@@ -34,12 +34,12 @@
       "size": 6858
     },
     "WolkaraRoue/Controls.lua": {
-      "sha256": "024e0bd24ca5ef60da54a2c254a12e82bbc31111b7845d43ccc28486bbf76254",
-      "size": 14838
+      "sha256": "2b1d33d7b4d3e5897bfc4c6b159735a0e77f1b96e3f3a24260ba2221939bf9e1",
+      "size": 16098
     },
     "WolkaraRoue/Core.lua": {
-      "sha256": "344138ce0a57bc76a5bdc29789f1bd7054f98bcd187a49a2d597a5354d6fd826",
-      "size": 22551
+      "sha256": "b543da51777a00b1f36de34a41ae0dff28b57f5151d3e6856fe231c50432156a",
+      "size": 22670
     },
     "WolkaraRoue/DuoMenu.lua": {
       "sha256": "e1a8f39c9466f0dbd62e66d93918693fff2bbe2bec4c48d40503c7a8fa5b30d5",
@@ -66,8 +66,8 @@
       "size": 371
     },
     "WolkaraRoue/Language.lua": {
-      "sha256": "5a45758d0b241b720b3c9b9265ec3769acc57214fa6fd1b40c93f41fd450df48",
-      "size": 44214
+      "sha256": "3fd558acb5563e08251e23452c65020668cfaa16cd9e62c8b115db279da5f75d",
+      "size": 50445
     },
     "WolkaraRoue/Menu.lua": {
       "sha256": "76a16b4e8d4ec33bbac3e1485172dd51796e7261c1cb23051f9ff8d3565131ef",
@@ -86,8 +86,8 @@
       "size": 6607
     },
     "WolkaraRoue/Picker.lua": {
-      "sha256": "6b8946957e8625a5d4a109a1288471a68acda78df24387c07b4cda839a658711",
-      "size": 21021
+      "sha256": "89491d5b9108c3193e78b68151e88dff8b714e4960107c17abcfbcd010a1b424",
+      "size": 26922
     },
     "WolkaraRoue/Placement.lua": {
       "sha256": "b342c585790cfd7234788ec12ed09868e2b524f2f98d5f4182b7aac7b17783a4",
@@ -142,14 +142,14 @@
       "size": 6648
     },
     "WolkaraRoue/WolkaraRoue.toc": {
-      "sha256": "e8f598ba3aa0e16c9c2aa608a97fe505de0cfac5cf43bf8f4cfa96c0e51d94d1",
+      "sha256": "b27a7791ca4b0a5c0306a922a840322f45c485b224444fc3c96adc6f133dc896",
       "size": 681
     }
   },
   "format": "wolkaraforever.addon",
   "interface": 16001,
   "name": "WolkaraRoue",
-  "release": "1.0.5",
-  "sha256": "91b51840637f780a461a1cb5b63bb1b478058a41c90bd8cc1a2b8077ec867567",
+  "release": "1.0.6",
+  "sha256": "150aa6d8fd8d8dbee5ca14c9aa388c342996f64816184d9ac6b12951b5360ce6",
   "version": 1
 }

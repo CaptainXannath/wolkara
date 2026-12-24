@@ -236,8 +236,45 @@ local L = {
         ["Target & attack"] = "Cibler et attaquer",
         ["Focus target"] = "Focaliser la cible",
         ["Button editor: drag buttons, tap + to add, x to remove, or tap Bind for spells."] = "Éditeur : glisse un bouton, touche + pour ajouter, x pour retirer, ou Assigner pour un sort.",
+        ["Arc editor: tap a button to pick its spell or custom icon, drag buttons or Move Arc, then Save & Exit."] = "Éditeur d'arc : touche un bouton pour son sort ou son icône, glisse les boutons ou Déplacer l'arc, puis Enregistrer.",
         ["maximum buttons reached (%d)."] = "nombre maximal de boutons atteint (%d).",
         ["at least one action button is required."] = "au moins un bouton d'action est requis.",
+        ["Icons"] = "Icônes",
+        ["Icon"] = "Icône",
+        ["Spell"] = "Sort",
+        ["Swap"] = "Échanger",
+        ["Clear"] = "Vider",
+        ["Del"] = "Suppr",
+        ["Set"] = "Jeu",
+        ["Empty"] = "Vide",
+        ["icon"] = "icône",
+        ["Built-in"] = "Intégrées",
+        ["Default icon"] = "Icône par défaut",
+        ["Icon for: "] = "Icône pour : ",
+        ["this button"] = "ce bouton",
+        ["No spell icons available."] = "Aucune icône de sort disponible.",
+        ["Bind a spell first, then pick a custom icon for it."] = "Assigne d'abord un sort, puis choisis son icône.",
+        ["Use the Icons tab to change this button's icon."] = "Utilise l'onglet Icônes pour changer l'icône de ce bouton.",
+        ["Tap another button in the arc to swap with #"] = "Touche un autre bouton de l'arc pour échanger avec #",
+        ["Move Arc"] = "Déplacer l'arc",
+        ["Edit Arc"] = "Modifier l'arc",
+        ["Sync"] = "Synchro",
+        ["Sync bars"] = "Synchro barres",
+        ["Synced %d button(s) from your action bar."] = "%d bouton(s) synchronisé(s) depuis ta barre d'action.",
+        ["Grid: On"] = "Grille : Oui",
+        ["Grid: Off"] = "Grille : Non",
+        ["Labels: On"] = "Noms : Oui",
+        ["Labels: Off"] = "Noms : Non",
+        ["Sets: On"] = "Jeux : Oui",
+        ["Sets: Off"] = "Jeux : Non",
+        ["Target: On"] = "Cible : Oui",
+        ["Target: Off"] = "Cible : Non",
+        ["Stop: On"] = "Arrêt : Oui",
+        ["Stop: Off"] = "Arrêt : Non",
+        ["Utility buttons"] = "Boutons utiles",
+        ["Stop cast"] = "Arrêt",
+        ["Arc angle"] = "Angle de l'arc",
+        ["Arc curve"] = "Courbe de l'arc",
     },
     esES = {
         ["Preset %d"] = "Preajuste %d",
@@ -464,8 +501,45 @@ local L = {
         ["Target & attack"] = "Apuntar y atacar",
         ["Focus target"] = "Fijar foco",
         ["Button editor: drag buttons, tap + to add, x to remove, or tap Bind for spells."] = "Editor: arrastra botones, toca + para añadir, x para quitar o Asignar para hechizos.",
+        ["Arc editor: tap a button to pick its spell or custom icon, drag buttons or Move Arc, then Save & Exit."] = "Editor de arco: toca un botón para elegir hechizo o icono, arrastra botones o Mover arco, luego Guardar.",
         ["maximum buttons reached (%d)."] = "máximo de botones alcanzado (%d).",
         ["at least one action button is required."] = "se necesita al menos un botón de acción.",
+        ["Icons"] = "Iconos",
+        ["Icon"] = "Icono",
+        ["Spell"] = "Hechizo",
+        ["Swap"] = "Cambiar",
+        ["Clear"] = "Limpiar",
+        ["Del"] = "Borrar",
+        ["Set"] = "Grupo",
+        ["Empty"] = "Vacío",
+        ["icon"] = "icono",
+        ["Built-in"] = "Incluidos",
+        ["Default icon"] = "Icono original",
+        ["Icon for: "] = "Icono para: ",
+        ["this button"] = "este botón",
+        ["No spell icons available."] = "No hay iconos de hechizos disponibles.",
+        ["Bind a spell first, then pick a custom icon for it."] = "Asigna un hechizo primero y luego elige su icono.",
+        ["Use the Icons tab to change this button's icon."] = "Usa la pestaña Iconos para cambiar el icono de este botón.",
+        ["Tap another button in the arc to swap with #"] = "Toca otro botón del arco para intercambiar con #",
+        ["Move Arc"] = "Mover arco",
+        ["Edit Arc"] = "Editar arco",
+        ["Sync"] = "Sincr.",
+        ["Sync bars"] = "Sincr. barras",
+        ["Synced %d button(s) from your action bar."] = "%d botón(es) sincronizado(s) desde tu barra de acción.",
+        ["Grid: On"] = "Cuadrícula: Sí",
+        ["Grid: Off"] = "Cuadrícula: No",
+        ["Labels: On"] = "Nombres: Sí",
+        ["Labels: Off"] = "Nombres: No",
+        ["Sets: On"] = "Grupos: Sí",
+        ["Sets: Off"] = "Grupos: No",
+        ["Target: On"] = "Objetivo: Sí",
+        ["Target: Off"] = "Objetivo: No",
+        ["Stop: On"] = "Detener: Sí",
+        ["Stop: Off"] = "Detener: No",
+        ["Utility buttons"] = "Botones útiles",
+        ["Stop cast"] = "Detener",
+        ["Arc angle"] = "Ángulo del arco",
+        ["Arc curve"] = "Curva del arco",
     },
     deDE = {
         ["Preset %d"] = "Vorlage %d",
@@ -692,8 +766,45 @@ local L = {
         ["Target & attack"] = "Anvisieren & angreifen",
         ["Focus target"] = "Fokus setzen",
         ["Button editor: drag buttons, tap + to add, x to remove, or tap Bind for spells."] = "Editor: Knöpfe ziehen, + zum Hinzufügen, x zum Entfernen, oder Belegen für Zauber.",
+        ["Arc editor: tap a button to pick its spell or custom icon, drag buttons or Move Arc, then Save & Exit."] = "Bogen-Editor: Knopf für Zauber oder Symbol tippen, Knöpfe oder Bogen ziehen, dann Speichern.",
         ["maximum buttons reached (%d)."] = "maximale Anzahl an Knöpfen erreicht (%d).",
         ["at least one action button is required."] = "mindestens ein Aktionsknopf ist erforderlich.",
+        ["Icons"] = "Symbole",
+        ["Icon"] = "Symbol",
+        ["Spell"] = "Zauber",
+        ["Swap"] = "Tauschen",
+        ["Clear"] = "Leeren",
+        ["Del"] = "Löschen",
+        ["Set"] = "Set",
+        ["Empty"] = "Leer",
+        ["icon"] = "Symbol",
+        ["Built-in"] = "Integriert",
+        ["Default icon"] = "Standardsymbol",
+        ["Icon for: "] = "Symbol für: ",
+        ["this button"] = "diesen Knopf",
+        ["No spell icons available."] = "Keine Zaubersymbole verfügbar.",
+        ["Bind a spell first, then pick a custom icon for it."] = "Belege zuerst einen Zauber und wähle dann sein Symbol.",
+        ["Use the Icons tab to change this button's icon."] = "Nutze den Reiter Symbole, um das Symbol dieses Knopfs zu ändern.",
+        ["Tap another button in the arc to swap with #"] = "Tippe einen anderen Bogen-Knopf zum Tauschen mit #",
+        ["Move Arc"] = "Bogen ziehen",
+        ["Edit Arc"] = "Bogen bearbeiten",
+        ["Sync"] = "Abgleichen",
+        ["Sync bars"] = "Leisten abgleichen",
+        ["Synced %d button(s) from your action bar."] = "%d Knopf/Knöpfe aus deiner Aktionsleiste übernommen.",
+        ["Grid: On"] = "Raster: Ein",
+        ["Grid: Off"] = "Raster: Aus",
+        ["Labels: On"] = "Namen: Ein",
+        ["Labels: Off"] = "Namen: Aus",
+        ["Sets: On"] = "Sets: Ein",
+        ["Sets: Off"] = "Sets: Aus",
+        ["Target: On"] = "Ziel: Ein",
+        ["Target: Off"] = "Ziel: Aus",
+        ["Stop: On"] = "Stopp: Ein",
+        ["Stop: Off"] = "Stopp: Aus",
+        ["Utility buttons"] = "Hilfsknöpfe",
+        ["Stop cast"] = "Stopp",
+        ["Arc angle"] = "Bogenwinkel",
+        ["Arc curve"] = "Bogenkurve",
     },
 }
 
@@ -723,24 +834,38 @@ end
 local LAYOUT_ORDER = { "phone", "duo", "standard" }
 local LAYOUT_LABELS = { phone = "iPhone Action", duo = "iPhone Duo", standard = "Standard" }
 
+local function ScreenAspect()
+    local width, height = UIParent and UIParent.GetWidth and UIParent:GetWidth() or 0,
+        UIParent and UIParent.GetHeight and UIParent:GetHeight() or 0
+    if (not width or width <= 0 or not height or height <= 0) and GetPhysicalScreenSize then
+        local pw, ph = GetPhysicalScreenSize()
+        if pw and ph and pw > 0 and ph > 0 then
+            width, height = math.max(pw, ph), math.min(pw, ph)
+        end
+    end
+    if width and height and width > 0 and height > 0 then
+        return width / height
+    end
+    return 0
+end
+
 function ns.LayoutMode()
     local db = ns.db
     if not db then return "standard" end
     if db.layout == nil then
+        local aspect = ScreenAspect()
         if type(db.cluster) == "table" and db.cluster.seeded then
+            db.layout = "phone"
+        elseif aspect >= 1.90 then
             db.layout = "phone"
         elseif type(db.fan) == "table" and db.fan.seeded then
             db.layout = "duo"
+        elseif aspect > 0 and aspect < 1.75 then
+            db.layout = "duo"
+        elseif aspect > 0 then
+            db.layout = "standard"
         else
-            local width, height = UIParent:GetWidth(), UIParent:GetHeight()
-            local aspect = (height and height > 0) and (width / height) or 0
-            if aspect >= 1.90 then
-                db.layout = "phone"
-            elseif aspect > 0 and aspect < 1.75 then
-                db.layout = "duo"
-            else
-                db.layout = "standard"
-            end
+            return "standard"
         end
     end
     if db.layout ~= "phone" and db.layout ~= "duo" and db.layout ~= "standard" then

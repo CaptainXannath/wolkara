@@ -279,13 +279,22 @@ static const NSUInteger AKGamepadMaximumZones = 6;
     NSArray *allowed = AKLayoutZoneElements();
     for (id entry in (NSArray *)stored) {
         if (![entry isKindOfClass:NSDictionary.class]) continue;
-        NSString *element = ((NSDictionary *)entry)[@"element"];
-        CGFloat x = Number(((NSDictionary *)entry)[@"x"], NAN);
-        CGFloat y = Number(((NSDictionary *)entry)[@"y"], NAN);
+        NSDictionary *dict = (NSDictionary *)entry;
+        NSString *element = dict[@"element"];
+        CGFloat x = Number(dict[@"x"], NAN);
+        CGFloat y = Number(dict[@"y"], NAN);
         if (![element isKindOfClass:NSString.class] || ![allowed containsObject:element]) continue;
         if (!isfinite(x) || !isfinite(y)) continue;
         if (zones.count >= AKGamepadMaximumZones) break;
-        [zones addObject:@{@"element": element, @"x": @(Clamp(x,0,1,0)), @"y": @(Clamp(y,0,1,0))}];
+        NSMutableDictionary *clean = [@{@"element": element, @"x": @(Clamp(x,0,1,0)), @"y": @(Clamp(y,0,1,0))} mutableCopy];
+        CGFloat scale = Number(dict[@"scale"], 1.0);
+        if (fabs(scale - 1.0) > 0.01) clean[@"scale"] = @(Clamp(scale, 0.75, 1.45, 1.0));
+        id rawLabel = dict[@"label"];
+        if ([rawLabel isKindOfClass:NSString.class]) {
+            NSString *trimmed = [(NSString *)rawLabel stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+            if (trimmed.length) clean[@"label"] = trimmed.length > 10 ? [trimmed substringToIndex:10] : trimmed;
+        }
+        [zones addObject:[clean copy]];
     }
     return zones;
 }
@@ -314,11 +323,37 @@ static const NSUInteger AKGamepadMaximumZones = 6;
                            @"zone": [@(index + 1) stringValue]});
     return YES;
 }
+- (BOOL)setAbilityZoneScale:(CGFloat)scale atIndex:(NSUInteger)index {
+    if (index >= _abilityZones.count || !isfinite(scale)) return NO;
+    NSMutableArray *zones = [_abilityZones mutableCopy];
+    NSMutableDictionary *zone = [zones[index] mutableCopy];
+    CGFloat clamped = Clamp(scale, 0.75, 1.45, 1.0);
+    if (fabs(clamped - 1.0) <= 0.01) [zone removeObjectForKey:@"scale"];
+    else zone[@"scale"] = @(clamped);
+    zones[index] = [zone copy];
+    _abilityZones = [zones copy];
+    return YES;
+}
+- (BOOL)setAbilityZoneLabel:(NSString *)label atIndex:(NSUInteger)index {
+    if (index >= _abilityZones.count) return NO;
+    NSMutableArray *zones = [_abilityZones mutableCopy];
+    NSMutableDictionary *zone = [zones[index] mutableCopy];
+    NSString *trimmed = [label isKindOfClass:NSString.class]
+        ? [label stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet]
+        : @"";
+    if (!trimmed.length) [zone removeObjectForKey:@"label"];
+    else zone[@"label"] = trimmed.length > 10 ? [trimmed substringToIndex:10] : trimmed;
+    zones[index] = [zone copy];
+    _abilityZones = [zones copy];
+    return YES;
+}
 - (BOOL)moveAbilityZoneAtIndex:(NSUInteger)index toX:(CGFloat)x y:(CGFloat)y {
     if (index >= _abilityZones.count || !isfinite(x) || !isfinite(y)) return NO;
     NSMutableArray *zones = [_abilityZones mutableCopy];
-    zones[index] = @{@"element": _abilityZones[index][@"element"],
-                     @"x": @(Clamp(x,0,1,0)), @"y": @(Clamp(y,0,1,0))};
+    NSMutableDictionary *zone = [zones[index] mutableCopy];
+    zone[@"x"] = @(Clamp(x,0,1,0));
+    zone[@"y"] = @(Clamp(y,0,1,0));
+    zones[index] = [zone copy];
     _abilityZones = [zones copy];
     return YES;
 }
